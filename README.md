@@ -1,6 +1,6 @@
 # Spore in CellScript
 
-**Experimental research.** The transfer subset agrees on 26 of 27 paired CKB-VM cases. A valid JPEG transfer remains unsupported. Do not use these artifacts to control funds.
+**Experimental research.** The transfer subset agrees on 37 paired CKB-VM cases including JPEG and PNG. Do not use these artifacts to control funds.
 
 | Reference | Identity |
 | --- | --- |
@@ -26,7 +26,7 @@ Spore transfers change custody while preserving permanent data. The Type predica
 
 [Transfer source](src/transfer.cell) · [Paired replay](docs/TRANSFERS.md) · [Original entry](https://github.com/sporeprotocol/spore-contract/blob/9e577ea6b5f2fb9cbf555e9e86effcc037c78039/contracts/spore/src/entry.rs) · [Evidence and limits](docs/EQUIVALENCE.md) · [CellScript feedback](CELLSCRIPT_FEEDBACK.md)
 
-The transfer entry checks text/plain SporeData with optional cluster bytes and a seal-first Co-Build TransferSpore action. General MIME and extension semantics, payments, creation, destruction, proxy and agent authorization remain open. The earlier six-case [permanent data predicate](src/main.cell) is a separate experiment.
+The transfer entry checks parameter-free ASCII media types in SporeData with optional cluster bytes and a seal-first Co-Build TransferSpore action. General MIME and extension semantics, payments, creation, destruction, proxy and agent authorization remain open. The earlier six-case [permanent data predicate](src/main.cell) is a separate experiment.
 
 ## Reproduce
 

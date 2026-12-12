@@ -32,6 +32,16 @@ private fn matches_to(position: u64, start: u64, b: OutputView<Payload>, length:
     return true;
 }
 
+private fn first_char(c: u64) -> bool {
+    return (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c == 42;
+}
+
+private fn token_char(c: u64) -> bool {
+    // RFC token subset in the pinned Spore MIME parser.
+    return first_char(c) || c == 33 || (c >= 35 && c <= 39) || c == 43 ||
+        c == 45 || c == 46 || c == 94 || c == 95;
+}
+
 public action verify() {
     let before = ckb::group_input::<Payload>(0);
     let after = ckb::group_output::<Payload>(0);
@@ -39,20 +49,31 @@ public action verify() {
     require ckb::cell_count(after) == 1;
     require unchanged(before, after);
 
-    // SporeData, literal text/plain MIME with an optional cluster ID.
+    // Accept two ASCII tokens. No parameters or extension dispatch.
     let size = ckb::cell_data_size(before);
-    require size >= 34;
+    require size >= 27;
     require ckb::cell_data_u32_le(before, 0) == size;
     require ckb::cell_data_u32_le(before, 4) == 16;
-    require ckb::cell_data_u32_le(before, 8) == 30;
+    let content = ckb::cell_data_u32_le(before, 8);
     let cluster = ckb::cell_data_u32_le(before, 12);
-    require cluster >= 34;
+    require content >= 23;
+    require cluster >= content + 4;
     require cluster <= size;
-    require ckb::cell_data_u32_le(before, 16) == 10;
-    require ckb::cell_data_u64_le(before, 20) == 0x616c702f74786574;
-    require ckb::cell_data_u8(before, 28) == 105;
-    require ckb::cell_data_u8(before, 29) == 110;
-    require ckb::cell_data_u32_le(before, 30) == cluster - 34;
+    require ckb::cell_data_u32_le(before, 16) == content - 20;
+    require first_char(ckb::cell_data_u8(before, 20));
+    let mut slash = false;
+    for i in 21..content {
+        let c = ckb::cell_data_u8(before, i);
+        if c == 47 {
+            require !slash;
+            require i + 1 < content;
+            slash = true;
+        } else {
+            require token_char(c);
+        }
+    }
+    require slash;
+    require ckb::cell_data_u32_le(before, content) == cluster - content - 4;
     if cluster != size {
         require cluster + 4 <= size;
         require ckb::cell_data_u32_le(before, cluster) == size - cluster - 4;

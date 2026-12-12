@@ -1,6 +1,6 @@
 # Paired Spore transfers
 
-The [CellScript transfer](../src/transfer.cell) implements one Type group input and output with byte-identical SporeData. It checks the Molecule table, exact `text/plain` MIME, content length and optional cluster byte vector. The Co-Build Action must target the executing Type script. Its TransferSpore ID must match the 32-byte Type arguments. Both addresses must contain the actual serialized input and output Locks. The Type script checks the declared addresses. The input Lock is responsible for authorization.
+The [CellScript transfer](../src/transfer.cell) implements one Type group input and output with byte-identical SporeData. It checks the Molecule table, a parameter-free ASCII MIME subset, content length and optional cluster byte vector. The Co-Build Action must target the executing Type script. Its TransferSpore ID must match the 32-byte Type arguments. Both addresses must contain the actual serialized input and output Locks. The Type script checks the declared addresses. The input Lock is responsible for authorization.
 
 ## Protocol revision
 
@@ -16,16 +16,18 @@ The [paired harness](../tests/support/transfers.rs) uses the [same VM and memory
 
 ## Results
 
-Of 27 pairs, 26 agree on verdicts. The table includes 10 accepts and 16 rejections. The separate `DifferentMime` case uses `image/jpeg`. Rust accepted it and CellScript returned 5. It stays in the regression suite and is excluded from the totals. It prevents a general transfer equivalence claim.
+All 37 pairs agree on verdicts. Sixteen accept and 21 reject. The [earlier 27 pairs](https://github.com/CellScript-Labs/cellscript-spore/blob/64c9406006efac9e8a77a9f29bdfc7bd33063e50/docs/transfers.json) include a JPEG transfer that the previous literal text/plain check rejected. Their original observations are unchanged. The translated entry now checks two ASCII tokens separated by one slash using the [upstream restricted character set](https://github.com/sporeprotocol/spore-contract/blob/9e577ea6b5f2fb9cbf555e9e86effcc037c78039/lib/utils/src/mime.rs). It computes the content offset from the table. The subtype must also be a token. There is no trimming or parameter processing. This is a strict subset and rejects valid MIME parameters. No special case selects JPEG.
+
+New cases cover PNG, JSON, audio, a compound subtype, a minimal pair and five invalid fields. The malformed mutant parameter is rejected before any extension can execute. The 300-byte plain transfer costs 1,721 more cycles than the previous restricted translation.
 
 | Program | ELF bytes | Code cell CKB | Accept cycles, sum | Reject cycles, sum | Peak stack bytes | Peak touched bytes |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Rust | 75744 | 75805 | 1110473 | 1097120 | 2464 | 3166208 |
-| CellScript | 8024 | 8085 | 782285 | 417546 | 4816 | 20480 |
+| Rust | 75744 | 75805 | 1713057 | 1370354 | 2464 | 3166208 |
+| CellScript | 8504 | 8565 | 1197923 | 518285 | 4976 | 20480 |
 
-At 300 content bytes an ordinary transfer used 102,010 and 65,273 group cycles respectively. At 4,096 bytes the costs were 178,559 and 144,227. The translated stack peak is higher. The reference includes features outside the translation, so these measurements cannot isolate compiler efficiency.
+At 300 content bytes an ordinary transfer used 102,010 and 66,994 group cycles respectively. At 4,096 bytes the costs were 178,559 and 145,948. The translated stack peak is higher. The reference includes features outside the translation, so these measurements cannot isolate compiler efficiency.
 
-The 118 nonblank, non-comment source lines produce 26 ProofPlan records with zero strict issues on compiler 1f465296. The test requires the verified lowering record to contain `__ckb_cell_data_equal`. It exercises a last-byte change even at 4,096 bytes and a changed cluster ID. Structural checker acceptance does not close the missing semantic cases. Signed transactions and both assurance modes remain outstanding.
+The 136 nonblank, non-comment source lines produce 25 ProofPlan records with zero strict issues on compiler 1f465296. The test requires the verified lowering record to contain `__ckb_cell_data_equal`. It exercises a last-byte change even at 4,096 bytes and a changed cluster ID. Structural checker acceptance does not close the missing semantic cases. Signed transactions and both assurance modes remain outstanding.
 
 ## C compiler control
 

@@ -22,6 +22,16 @@ enum Variation {
     ExtraActionAfter,
     NonemptySeal,
     DifferentMime,
+    Png,
+    Json,
+    Audio,
+    Compound,
+    Minimal,
+    NoSeparator,
+    BadMain,
+    EmptySubtype,
+    NonUtf8,
+    BadExtension,
     Cluster,
     ChangedCluster,
     SecondWitness,
@@ -94,7 +104,20 @@ fn execute(elf: &[u8], change: Variation, len: usize, expected: bool) -> Value {
     let sender = ctx.build_script(&aux, vec![0xa5; 20].into()).unwrap();
     let receiver = ctx.build_script(&aux, vec![0x45; if change == LongAddress { 177 } else { 20 }].into()).unwrap();
     let ty = ctx.build_script(&code, vec![0x42; 32].into()).unwrap();
-    let mime = if change == DifferentMime { &b"image/jpeg"[..] } else { &b"text/plain"[..] };
+    let mime: &[u8] = match change {
+        DifferentMime => b"image/jpeg",
+        Png => b"image/png",
+        Json => b"application/json",
+        Audio => b"audio/ogg",
+        Compound => b"application/vnd.test+json",
+        Minimal => b"x/y",
+        NoSeparator => b"textplain",
+        BadMain => b"#foo/plain",
+        EmptySubtype => b"text/",
+        NonUtf8 => b"\xff/plain",
+        BadExtension => b"text/plain;mutant[]=bad",
+        _ => b"text/plain",
+    };
     let cluster = if matches!(change, Cluster | ChangedCluster) { bytes(&[0x42; 32]) } else { vec![] };
     let mut data = table(&[bytes(mime), bytes(&vec![0x6b; len]), cluster]);
     if change == BadData {
@@ -178,14 +201,23 @@ fn paired_plain_transfer() {
         (ChangedCluster, 300, 61),
         (SecondWitness, 300, 0),
         (DifferentMime, 300, 0),
+        (Png, 300, 0),
+        (Json, 300, 0),
+        (Audio, 300, 0),
+        (Compound, 300, 0),
+        (Minimal, 1, 0),
+        (NoSeparator, 300, 80),
+        (BadMain, 300, 81),
+        (EmptySubtype, 300, 80),
+        (NonUtf8, 300, 80),
+        (BadExtension, 300, 85),
     ] {
         eprintln!("{variation:?} {length}");
-        let excluded = matches!(variation, DifferentMime);
         let a = execute(&reference, variation, length, rust_exit == 0);
         assert_eq!(a["exit"], rust_exit);
-        let b = execute(translated, variation, length, !excluded && rust_exit == 0);
+        let b = execute(translated, variation, length, rust_exit == 0);
         assert_eq!(a["tx_bytes"], b["tx_bytes"]);
-        rows.push(json!({"variation":variation,"content_bytes":length,"out_of_scope":excluded,"upstream":a,"cellscript":b}));
+        rows.push(json!({"variation":variation,"content_bytes":length,"upstream":a,"cellscript":b}));
     }
     std::fs::write("target/transfers.json", serde_json::to_string_pretty(&rows).unwrap() + "\n").unwrap();
     let frozen = std::fs::read_to_string("docs/transfers.json").unwrap();

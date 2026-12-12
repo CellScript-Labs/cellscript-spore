@@ -2,7 +2,7 @@
 
 ## Evidence boundary · High · Open
 
-Run `./scripts/check.sh` and inspect [the paired observations](docs/transfers.json). The `DifferentMime` JPEG transfer passes Rust and fails the restricted CellScript entry. The transfer subset explicitly admits text/plain. General MIME, compatible extensions, Lua, the lifecycle, both assurance modes and signed replay remain open.
+Run `./scripts/check.sh` and inspect [the paired observations](docs/transfers.json). The former JPEG mismatch was a limitation of the initial translation. The new token parser accepts it and all 37 pairs agree. MIME parameters, extension verification and signed node inclusion remain outside these cases.
 
 Track these as integration gaps. No compiler defect is inferred from an unfinished protocol. Resolve them with generic role and witness bindings and compare against actual reference executions. Record each compiler change separately from the protocol revision.
 
