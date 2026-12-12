@@ -1,5 +1,7 @@
 # Spore in CellScript
 
+[Native reimplementation and interoperability](docs/NATIVE.md) · New deployments prioritize equivalent authority, business outcomes and asset flows. Existing clients and Cells retain their protocol-specific requirements.
+
 **Experimental research at the original compiler pin.** One Spore Type entry matches 103 paired CKB-VM verdicts for mint, transfer and burn. Both implementations completed a signed lifecycle on a disposable CKB node. Do not use these artifacts to control funds.
 
 | Reference | Identity |
