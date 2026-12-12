@@ -1,0 +1,125 @@
+[
+  {
+    "architect": "independent",
+    "bytes": 1376,
+    "compiler_artifacts": 1,
+    "developer": "compiled-source",
+    "entry_witness": 1,
+    "recipe": {
+      "actions": {
+        "transfer": {
+          "entry": {
+            "entry": {
+              "kind": "action",
+              "name": "apply_spore"
+            },
+            "location": "input",
+            "port": "native",
+            "script": {
+              "args": "0x601d01ff3107fb886e3eda4019ca240ceb76c49cd299c5b5500db329343e2172",
+              "code_hash": "0x2aa1c12d2510e82f6f0c49758fc9805ec0ee1a213c9b8c8d63cda7d7b18445ec",
+              "hash_type": "data2"
+            },
+            "script_role": "type"
+          },
+          "inputs": [
+            "original",
+            "native"
+          ],
+          "outputs": [
+            "original",
+            "native"
+          ]
+        }
+      },
+      "roots": [
+        "transfer"
+      ]
+    },
+    "sha256": "b5c7b54e8391a2f172f83561334227bc849fccaa6d2b7e427c302eee6d3cbb06",
+    "step": "transfer",
+    "transaction": "0x87241ceb67a18b0c4afdb680a2c45cc86dd19a30d4e92854d950f88f572e93fc",
+    "wrong_port_rejected": true
+  },
+  {
+    "architect": "independent",
+    "bytes": 922,
+    "compiler_artifacts": 1,
+    "developer": "compiled-source",
+    "entry_witness": 1,
+    "recipe": {
+      "actions": {
+        "burn": {
+          "entry": {
+            "entry": {
+              "kind": "action",
+              "name": "apply_spore"
+            },
+            "location": "input",
+            "port": "native",
+            "script": {
+              "args": "0x601d01ff3107fb886e3eda4019ca240ceb76c49cd299c5b5500db329343e2172",
+              "code_hash": "0x2aa1c12d2510e82f6f0c49758fc9805ec0ee1a213c9b8c8d63cda7d7b18445ec",
+              "hash_type": "data2"
+            },
+            "script_role": "type"
+          },
+          "inputs": [
+            "original",
+            "native"
+          ],
+          "outputs": [
+            "cash"
+          ]
+        }
+      },
+      "roots": [
+        "burn"
+      ]
+    },
+    "sha256": "de6a0f63981d6e6592eb134e75e2134ace1a800935e016e5206ead88e5661c21",
+    "step": "burn",
+    "transaction": "0xba7be0dd06f06a542e5035aec007b578236a3569ed6330a446e4b7762f46f359",
+    "wrong_port_rejected": true
+  },
+  {
+    "architect": "witness 1 mixes raw and WitnessArgs claims",
+    "developer": "witness 1 mixes raw and WitnessArgs claims",
+    "entry_witness": 1,
+    "node_type_exit": 25,
+    "recipe": {
+      "actions": {
+        "misplaced": {
+          "entry": {
+            "entry": {
+              "kind": "action",
+              "name": "apply_spore"
+            },
+            "location": "input",
+            "port": "native",
+            "script": {
+              "args": "0x601d01ff3107fb886e3eda4019ca240ceb76c49cd299c5b5500db329343e2172",
+              "code_hash": "0x2aa1c12d2510e82f6f0c49758fc9805ec0ee1a213c9b8c8d63cda7d7b18445ec",
+              "hash_type": "data2"
+            },
+            "script_role": "type"
+          },
+          "inputs": [
+            "original",
+            "native"
+          ],
+          "outputs": [
+            "original",
+            "native"
+          ]
+        }
+      },
+      "roots": [
+        "misplaced"
+      ]
+    },
+    "signed_bytes_sha256": "c7e5dd08b8ff7c50a97621f21f31e6ce55042f66d1685e65eee5efba494ba425",
+    "step": "misplaced",
+    "table_index": 2
+  }
+]

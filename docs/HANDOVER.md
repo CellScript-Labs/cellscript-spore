@@ -10,7 +10,7 @@
 
 Attach a matched transfer action to the exact Spore Type group and identify the owner Lock independently. A paid transfer must allocate the recipient, fee and extension payments without counting a shared output twice.
 
-This is a design constraint for future ProtocolBundle and Recipe replay. No signed bundle or cross-protocol composition is claimed.
+The [mixed transfer and burn](NATIVE_LIFECYCLE.md) and [two-mode bundle replay](../research/mixed-bundle/) cover a single wallet and two distinct Type deployments. A paid sale, fee allocation and independent counterparties remain additional work.
 
 ## Retesting a deployment change
 

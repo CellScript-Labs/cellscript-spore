@@ -1,7 +1,7 @@
 use super::wire::{self, Operation};
 use super::*;
 
-#[derive(Clone, Copy, Debug, serde::Serialize, PartialEq)]
+#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize, PartialEq)]
 enum Variant {
     Mint,
     Shifted,
@@ -55,7 +55,7 @@ enum Variant {
     BurnCluster,
 }
 
-fn execute(elf: &[u8], variant: Variant, burning: bool, expected: bool) -> Value {
+fn execute(elf: &[u8], variant: Variant, burning: bool, expected: bool, native: bool) -> Value {
     use Variant::*;
     let mut ctx = Context::new_with_deterministic_rng();
     let aux = ctx.deploy_cell(ALWAYS_SUCCESS.clone());
@@ -199,9 +199,16 @@ fn execute(elf: &[u8], variant: Variant, burning: bool, expected: bool) -> Value
     } else {
         Operation::Mint { to: if variant == WrongRecipient { sender.as_slice() } else { recipient.as_slice() }, digest: &digest }
     };
-    let body = wire::action(&id, op);
-    let message = wire::envelope(ty.calc_script_hash().as_slice(), &body);
     if !matches!(variant, MissingAction | BurnWithoutMessage) {
+        let target = ty.calc_script_hash();
+        let message = if native {
+            if index == 1 {
+                builder = builder.witness(Bytes::new().pack());
+            }
+            wire::input_type(&wire::native(target.as_slice(), &id, op, cellscript::ckb_blake2b256))
+        } else {
+            wire::envelope(target.as_slice(), &wire::action(&id, op))
+        };
         builder = builder.witness(Bytes::from(message).pack());
     }
     let tx = ctx.complete_tx(builder.build());
@@ -218,6 +225,8 @@ fn paired_creation_and_destruction() {
     let upstream = std::fs::read("target/upstream.elf").unwrap();
     let compiled = std::fs::read("target/artifacts/spore.elf").unwrap();
     let mut rows = vec![];
+    let native = std::fs::read("target/artifacts/native.elf").unwrap();
+    let mut native_rows = vec![];
     let creation = &[
         (Mint, 0),
         (Shifted, 0),
@@ -275,16 +284,27 @@ fn paired_creation_and_destruction() {
     for (burning, cases) in [(false, creation), (true, destruction)] {
         for &(variant, exit) in cases {
             eprintln!("{variant:?}");
-            let a = execute(&upstream, variant, burning, exit == 0);
+            let a = execute(&upstream, variant, burning, exit == 0, false);
             assert_eq!(a["exit"], exit);
-            let b = execute(&compiled, variant, burning, exit == 0);
+            let b = execute(&compiled, variant, burning, exit == 0, false);
             for key in ["tx_bytes", "type_args", "data_hash"] {
                 assert_eq!(a[key], b[key]);
             }
+            let c = execute(&native, variant, burning, exit == 0, true);
+            for key in ["type_args", "data_hash"] {
+                assert_eq!(a[key], c[key]);
+            }
+            native_rows.push(json!({"phase": if burning {"burn"} else {"mint"},"case":variant,"upstream":a,"native":c}));
             rows.push(json!({"phase":if burning {"burn"} else {"mint"},"case":variant,"upstream":a,"cellscript":b}));
         }
     }
     std::fs::write("target/lifecycle.json", serde_json::to_string_pretty(&rows).unwrap() + "\n").unwrap();
     let frozen = std::fs::read_to_string("docs/lifecycle.json").unwrap();
     assert_eq!(serde_json::from_str::<Value>(&frozen).unwrap(), json!(rows));
+    native_report("lifecycle", native_rows, 50);
+}
+
+pub(super) fn rerun(elf: &[u8], row: &Value) -> Value {
+    let variant = serde_json::from_value(row["case"].clone()).unwrap();
+    execute(elf, variant, row["phase"] == "burn", row["upstream"]["exit"] == 0, true)
 }

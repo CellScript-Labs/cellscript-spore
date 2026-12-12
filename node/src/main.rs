@@ -6,6 +6,7 @@ use secp256k1::{Message, Secp256k1, SecretKey};
 use serde_json::{Value, json};
 use std::{fs, path::Path, process::Command, thread, time::Duration};
 
+mod mixed;
 #[path = "../../src/wire.rs"]
 mod wire;
 use wire::Operation;
@@ -20,17 +21,23 @@ fn user(secp_hash: &Value) -> Result<(SecretKey, Value)> {
     Ok((key, lock))
 }
 
+#[cfg(test)]
 fn witness(signature: &[u8]) -> Vec<u8> {
     packed::WitnessArgs::new_builder().lock(Some(Bytes::copy_from_slice(signature)).pack()).build().as_slice().to_vec()
 }
 
-// One secp input and one additional Co-Build witness. The latter is signed too.
+// Every input in this harness belongs to one secp group. Cover that group
+// and all extra witnesses, preserving the native input_type on the first.
 fn sign(tx: &mut Value, key: &SecretKey) -> Result<()> {
     let rpc: ckb_jsonrpc_types::Transaction = serde_json::from_value(tx.clone())?;
-    ensure!(rpc.inputs.len() == 1 && rpc.witnesses.len() == 2);
+    ensure!(!rpc.inputs.is_empty() && rpc.witnesses.len() >= rpc.inputs.len());
     let packed: packed::Transaction = rpc.into();
+    let raw = packed.witnesses().get(0).context("first witness")?.raw_data();
+    let args = if raw.is_empty() { packed::WitnessArgs::default() } else { packed::WitnessArgs::from_slice(&raw)? };
+    let sealed = |bytes: &[u8]| args.clone().as_builder().lock(Some(Bytes::copy_from_slice(bytes)).pack()).build().as_bytes();
     let mut preimage = packed.calc_tx_hash().as_slice().to_vec();
-    for field in [witness(&[0; 65]), packed.witnesses().get(1).unwrap().raw_data().to_vec()] {
+    for (i, w) in packed.witnesses().into_iter().enumerate() {
+        let field = if i == 0 { sealed(&[0; 65]) } else { w.raw_data() };
         preimage.extend((field.len() as u64).to_le_bytes());
         preimage.extend(field);
     }
@@ -38,7 +45,7 @@ fn sign(tx: &mut Value, key: &SecretKey) -> Result<()> {
     let (id, bytes) = Secp256k1::new().sign_ecdsa_recoverable(&message, key).serialize_compact();
     let mut sig = bytes.to_vec();
     sig.push(i32::from(id) as u8);
-    tx["witnesses"][0] = json!(hex0x(&witness(&sig)));
+    tx["witnesses"][0] = json!(hex0x(&sealed(&sig)));
     Ok(())
 }
 
@@ -88,8 +95,8 @@ fn script(s: &Value) -> Result<packed::Script> {
     Ok(serde_json::from_value::<ckb_jsonrpc_types::Script>(s.clone())?.into())
 }
 
-fn spore_id(tx_hash: &str, output_index: u64) -> Result<[u8; 32]> {
-    let prev: packed::OutPoint = serde_json::from_value::<ckb_jsonrpc_types::OutPoint>(out_point(tx_hash, 1))?.into();
+fn spore_id(tx_hash: &str, previous_index: u64, output_index: u64) -> Result<[u8; 32]> {
+    let prev: packed::OutPoint = serde_json::from_value::<ckb_jsonrpc_types::OutPoint>(out_point(tx_hash, previous_index))?.into();
     let first = packed::CellInput::new_builder().previous_output(prev).build();
     Ok(ckb_hash(&[first.as_slice(), &output_index.to_le_bytes()].concat()))
 }
@@ -104,7 +111,8 @@ fn run(net: &mut CkbDevnet, genesis: &Value, file: &str, original: bool) -> Resu
     let base = &genesis["transactions"][0];
     let always = always_success_dep(base["hash"].as_str().context("genesis cellbase")?);
     let secp = ckb_hash_hex(&decode_hex(base["outputs_data"][1].as_str().context("secp code")?)?);
-    let secp_dep = json!({"out_point":out_point(genesis["transactions"][1]["hash"].as_str().context("dep groups")?,0),"dep_type":"dep_group"});
+    let secp_dep =
+        json!({"out_point":out_point(genesis["transactions"][1]["hash"].as_str().context("dep groups")?,0),"dep_type":"dep_group"});
     let (alice_key, alice) = user(&json!(&secp))?;
     let (bob_key, bob) = user(&json!(&secp))?;
     ensure!(alice != bob);
@@ -126,7 +134,7 @@ fn run(net: &mut CkbDevnet, genesis: &Value, file: &str, original: bool) -> Resu
     let deps = vec![json!({"out_point":out_point(deployed,0),"dep_type":"code"}), secp_dep];
     let a = script(&alice)?;
     let b = script(&bob)?;
-    let id = spore_id(deployed, 1)?;
+    let id = spore_id(deployed, 1, 1)?;
     let payload = wire::spore_data(b"text/plain;charset=utf-8", b"Spore on an isolated integration chain");
     let digest = ckb_hash(&payload);
     let type_for = |args: &[u8]| json!({"code_hash":hash,"hash_type":"data2","args":hex0x(args)});
@@ -151,7 +159,7 @@ fn run(net: &mut CkbDevnet, genesis: &Value, file: &str, original: bool) -> Resu
     };
     let unsigned = |tx: &Value, label: &str| net.dry_run_rejects(tx, label, Some("Inputs[0].Lock"), Some(&secp), Some(-2));
     let index_error = type_error(
-        mint(&spore_id(deployed, 0)?, &digest)?,
+        mint(&spore_id(deployed, 1, 0)?, &digest)?,
         &alice_key,
         "wrong mint output index",
         "Outputs[1].Type",
@@ -187,8 +195,7 @@ fn run(net: &mut CkbDevnet, genesis: &Value, file: &str, original: bool) -> Resu
     let mut extra = decode_hex(stale["witnesses"][1].as_str().context("message")?)?;
     extra[52] ^= 1;
     stale["witnesses"][1] = json!(hex0x(&extra));
-    let stale_signature =
-        net.dry_run_rejects(&stale, "changed signed message", Some("Inputs[0].Lock"), Some(&secp), Some(-31))?;
+    let stale_signature = net.dry_run_rejects(&stale, "changed signed message", Some("Inputs[0].Lock"), Some(&secp), Some(-31))?;
     sign(&mut stale, &alice_key)?;
     let resigned = net.dry_run(&stale)?;
     let transferred = commit(net, &tx, "transfer to second owner")?;
@@ -204,8 +211,7 @@ fn run(net: &mut CkbDevnet, genesis: &Value, file: &str, original: bool) -> Resu
             vec![],
         )
     };
-    let id_error =
-        type_error(burn(&[0; 32])?, &bob_key, "wrong burn identifier", "Inputs[0].Type", if original { 12 } else { 38 })?;
+    let id_error = type_error(burn(&[0; 32])?, &bob_key, "wrong burn identifier", "Inputs[0].Type", if original { 12 } else { 38 })?;
     let mut tx = burn(&id)?;
     let missing_burn = unsigned(&tx, "unsigned burn")?;
     sign(&mut tx, &bob_key)?;
@@ -230,6 +236,20 @@ fn main() -> Result<()> {
     let mut net = CkbDevnet::new(repo, binary.clone(), dir.clone())?;
     net.start()?;
     let genesis = net.get_block_by_number(0)?;
+    let file = match std::env::args().nth(1).as_deref() {
+        None => "target/artifacts/native.elf",
+        Some("bundle") => "target/mixed-review/receipt.elf",
+        Some(arg) => bail!("unknown profile {arg}"),
+    };
+    let mut mixed = mixed::run(&mut net, &genesis, file)?;
+    mixed["ckb"] = json!(version.trim());
+    mixed["revision"] = json!(pin);
+    mixed["binary_sha256"] = json!(sha256_hex(&fs::read(&binary)?));
+    mixed["genesis"] = genesis["header"]["hash"].clone();
+    fs::write(dir.join("mixed.json"), serde_json::to_string_pretty(&mixed)? + "\n")?;
+    if file == "target/mixed-review/receipt.elf" {
+        return Ok(());
+    }
     let reference = run(&mut net, &genesis, "target/upstream.elf", true)?;
     let translated = run(&mut net, &genesis, "target/artifacts/spore.elf", false)?;
     let report = json!({"ckb":version.trim(),"revision":pin,"binary_sha256":sha256_hex(&fs::read(binary)?),

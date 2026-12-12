@@ -2,7 +2,9 @@
 
 [Native reimplementation and interoperability](docs/NATIVE.md) · New deployments prioritize equivalent authority, business outcomes and asset flows. Existing clients and Cells retain their protocol-specific requirements.
 
-**Experimental research at the original compiler pin.** One Spore Type entry matches 103 paired CKB-VM verdicts for mint, transfer and burn. Both implementations completed a signed lifecycle on a disposable CKB node. Do not use these artifacts to control funds.
+**Experimental research.** The [native Type](src/native.cell) matches 87 mapped business verdicts. One owner [transferred an original and a native Spore atomically](docs/NATIVE_LIFECYCLE.md) and the recipient spent both. The [development Recipe study](research/mixed-bundle/) reproduces the signed bytes and rejects a conflicting layout.
+
+**Original encoding at the public compiler pin.** One Spore Type entry matches 103 paired CKB-VM verdicts for mint, transfer and burn. Both implementations completed a signed lifecycle on a disposable CKB node. Do not use these artifacts to control funds.
 
 | Reference | Identity |
 | --- | --- |
@@ -37,7 +39,7 @@ The [Spore Type](src/spore.cell) derives the mint ID from the first input and ou
 
 ## Reproduce
 
-Use Linux x86-64 with Git, Bash, curl, xz, tar, LLVM, rustup and standard native build tools. The upstream host tests also use pkg-config and OpenSSL 3 development headers. The first run fetches pinned dependencies. No sibling checkout is required.
+Use Linux x86-64 with Node 22.18 or later, Git, Bash, curl, xz, tar, LLVM, rustup and standard native build tools. The upstream host tests also use pkg-config and OpenSSL 3 development headers. The first run fetches pinned dependencies. No sibling checkout is required.
 
 ```bash
 rustup toolchain install 1.97.1 --profile minimal
@@ -46,4 +48,4 @@ rustup toolchain install 1.74.0 --profile minimal --target riscv64imac-unknown-n
 ./scripts/upstream.sh
 ```
 
-The first script builds both programs, verifies the ELF, metadata, lowering and source map, repeats all pairs, checks six earlier [predicate cases](docs/measurements.json) separately and recovers the signatures in the saved transactions. The second runs the original suite and loads the translated Type into the upstream Spore tests. CI runs both scripts. Use [the node instructions](docs/SIGNED_NODE.md) to repeat the live experiment.
+The first script builds the reference and both CellScript profiles, verifies the ELF, metadata, lowering and source map, repeats all pairs, checks six earlier [predicate cases](docs/measurements.json) separately and recovers the signatures in the saved transactions. The second runs the original suite and loads the translated Type into the upstream Spore tests. CI runs both scripts. Use [the node instructions](docs/SIGNED_NODE.md) to repeat the live experiment.

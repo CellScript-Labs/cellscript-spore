@@ -1,6 +1,6 @@
 use super::*;
 
-#[derive(Clone, Copy, Debug, serde::Serialize, PartialEq)]
+#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize, PartialEq)]
 enum Variation {
     Ordinary,
     LongAddress,
@@ -55,7 +55,19 @@ enum Variation {
 
 use super::wire::{self, bytes, table, word};
 
-fn message(ty: &packed::Script, sender: &packed::Script, receiver: &packed::Script, change: Variation) -> Vec<u8> {
+#[derive(Clone, Copy, Debug, serde::Serialize, serde::Deserialize, PartialEq)]
+enum Entry {
+    CoBuild,
+    Native,
+    BadTag,
+    Short,
+    Trailing,
+    Reserved,
+    Unknown,
+    Misplaced,
+}
+
+fn message(ty: &packed::Script, sender: &packed::Script, receiver: &packed::Script, change: Variation, entry: Entry) -> Vec<u8> {
     use Variation::*;
     if change == NoMessage {
         return vec![];
@@ -66,11 +78,26 @@ fn message(ty: &packed::Script, sender: &packed::Script, receiver: &packed::Scri
     }
     let from = if change == WrongSender { receiver } else { sender };
     let to = if change == WrongReceiver { sender } else { receiver };
-    let body = wire::action(&id, wire::Operation::Transfer { from: from.as_slice(), to: to.as_slice() });
+    let operation = wire::Operation::Transfer { from: from.as_slice(), to: to.as_slice() };
     let mut script_hash = ty.calc_script_hash().as_slice().to_vec();
     if change == OtherScript {
         script_hash[0] ^= 1;
     }
+    if entry != Entry::CoBuild {
+        let mut payload = wire::native(&script_hash, &id, operation, cellscript::ckb_blake2b256);
+        match entry {
+            Entry::BadTag => payload[0] ^= 1,
+            Entry::Short => {
+                payload.pop();
+            }
+            Entry::Trailing => payload.push(0),
+            Entry::Reserved => *payload.last_mut().unwrap() = 1,
+            Entry::Unknown => payload[40] = 3,
+            _ => {}
+        }
+        return wire::input_type(&payload);
+    }
+    let body = wire::action(&id, operation);
     let action = table(&[vec![0; 32], script_hash, bytes(&body)]);
     let actions = match change {
         DuplicateAction => table(&[action.clone(), action]),
@@ -91,7 +118,7 @@ fn message(ty: &packed::Script, sender: &packed::Script, receiver: &packed::Scri
     result
 }
 
-fn execute(elf: &[u8], change: Variation, len: usize, expected: bool) -> Value {
+fn execute(elf: &[u8], change: Variation, len: usize, expected: bool, entry: Entry) -> Value {
     use Variation::*;
     let mut ctx = Context::new_with_deterministic_rng();
     let aux = ctx.deploy_cell(ALWAYS_SUCCESS.clone());
@@ -131,7 +158,7 @@ fn execute(elf: &[u8], change: Variation, len: usize, expected: bool) -> Value {
     if matches!(change, Mutated | ChangedCluster | MutatedExtraColumn) {
         *after.last_mut().unwrap() ^= 1;
     }
-    let witness = message(&ty, &sender, &receiver, change);
+    let witness = message(&ty, &sender, &receiver, change, entry);
     let mut builder = TransactionBuilder::default();
     let cell = |lock: packed::Script| {
         packed::CellOutput::new_builder().lock(lock).type_(Some(ty.clone()).pack()).capacity(500_000_000_000u64).build()
@@ -143,15 +170,14 @@ fn execute(elf: &[u8], change: Variation, len: usize, expected: bool) -> Value {
     for _ in 0..if change == DuplicateOutput { 2 } else { 1 } {
         builder = builder.output(cell(receiver.clone())).output_data(Bytes::copy_from_slice(&after).pack());
     }
-    if change == SecondWitness {
+    if change == SecondWitness || entry == Entry::Misplaced {
         builder = builder.witness(Bytes::from_static(b"other").pack());
     }
-    let invalid = message(&ty, &sender, &receiver, BadTable);
-    let mut trailing = message(&ty, &sender, &receiver, ExtraActionAfter);
+    let invalid = message(&ty, &sender, &receiver, BadTable, Entry::CoBuild);
+    let mut trailing = message(&ty, &sender, &receiver, ExtraActionAfter, Entry::CoBuild);
     // The second entry's Bytes length must agree with its table boundary.
     let trailing_len = trailing.len();
-    let payload_bytes =
-        wire::action(&[0; 32], wire::Operation::Transfer { from: sender.as_slice(), to: receiver.as_slice() }).len();
+    let payload_bytes = wire::action(&[0; 32], wire::Operation::Transfer { from: sender.as_slice(), to: receiver.as_slice() }).len();
     trailing[trailing_len - payload_bytes - 4] ^= 1;
     let empty = [word(0xff000001), table(&[bytes(&[]), table(&[word(4)])])].concat();
     let witnesses = match change {
@@ -160,7 +186,7 @@ fn execute(elf: &[u8], change: Variation, len: usize, expected: bool) -> Value {
         TruncatedHeader => vec![word(0xff000001), witness],
         BadFinalAction => vec![trailing, witness],
         EmptyAlongside => vec![empty, witness],
-        WrongScriptAlongside => vec![witness, message(&ty, &sender, &receiver, OtherScript)],
+        WrongScriptAlongside => vec![witness, message(&ty, &sender, &receiver, OtherScript, Entry::CoBuild)],
         InvalidOnly => vec![invalid, trailing],
         ExtraMessage => vec![witness.clone(), witness],
         _ => vec![witness],
@@ -181,6 +207,8 @@ fn paired_plain_transfer() {
     let compiled = std::fs::read("target/artifacts/spore.elf").expect("run cargo run --locked");
     let translated = cellscript::strip_vm_abi_trailer(&compiled);
     let mut rows = vec![];
+    let native = std::fs::read("target/artifacts/native.elf").unwrap();
+    let mut native_rows = vec![];
     for (variation, length, rust_exit) in [
         (Ordinary, 1, 0),
         (Ordinary, 300, 0),
@@ -237,13 +265,59 @@ fn paired_plain_transfer() {
         (QuoteOpen, 300, 84),
     ] {
         eprintln!("{variation:?} {length}");
-        let a = execute(&reference, variation, length, rust_exit == 0);
+        let a = execute(&reference, variation, length, rust_exit == 0, Entry::CoBuild);
         assert_eq!(a["exit"], rust_exit);
-        let b = execute(translated, variation, length, rust_exit == 0);
+        let b = execute(translated, variation, length, rust_exit == 0, Entry::CoBuild);
         assert_eq!(a["tx_bytes"], b["tx_bytes"]);
+        if !matches!(
+            variation,
+            DuplicateAction
+                | ReorderedFields
+                | WrongUnion
+                | BadTable
+                | ExtraMessage
+                | ExtraAction
+                | ExtraActionAfter
+                | NonemptySeal
+                | SecondWitness
+                | InvalidBefore
+                | InvalidAfter
+                | TruncatedHeader
+                | BadFinalAction
+                | EmptyAlongside
+                | WrongScriptAlongside
+                | InvalidOnly
+        ) {
+            let c = execute(&native, variation, length, rust_exit == 0, Entry::Native);
+            native_rows.push(json!({"variation":variation,"content_bytes":length,"upstream":a,"native":c}));
+        }
         rows.push(json!({"variation":variation,"content_bytes":length,"upstream":a,"cellscript":b}));
     }
     std::fs::write("target/transfers.json", serde_json::to_string_pretty(&rows).unwrap() + "\n").unwrap();
     let frozen = std::fs::read_to_string("docs/transfers.json").unwrap();
     assert_eq!(serde_json::from_str::<Value>(&frozen).unwrap(), json!(rows));
+    native_report("transfers", native_rows, 37);
+}
+
+#[test]
+fn native_format_rejections() {
+    use Entry::*;
+    let native = std::fs::read("target/artifacts/native.elf").unwrap();
+    let rows = [BadTag, Short, Trailing, Reserved, Unknown, Misplaced]
+        .into_iter()
+        .map(|entry| {
+            eprintln!("{entry:?}");
+            let c = execute(&native, Variation::Ordinary, 300, false, entry);
+            json!({"entry":entry,"native":c})
+        })
+        .collect();
+    native_report("transport", rows, 6);
+}
+
+pub(super) fn rerun(elf: &[u8], row: &Value) -> Value {
+    if let Some(entry) = row.get("entry") {
+        return execute(elf, Variation::Ordinary, 300, false, serde_json::from_value(entry.clone()).unwrap());
+    }
+    let variant = serde_json::from_value(row["variation"].clone()).unwrap();
+    execute(elf, variant, row["content_bytes"].as_u64().unwrap() as usize, row["upstream"]["exit"] == 0, Entry::Native)
 }

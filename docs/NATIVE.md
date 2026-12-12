@@ -1,6 +1,6 @@
 # Spore implementation policy
 
-The Grand Translation Programme uses native reimplementation with semantic equivalence as the default. The [current implementation](../src/spore.cell) and its [signed evidence](SIGNED_NODE.md) retain their measured scope. Reusing an older encoding in an interoperability test does not broaden that scope.
+The Grand Translation Programme uses native reimplementation with semantic equivalence as the default. The [native entry and joint transfer](NATIVE_LIFECYCLE.md) cover new issuances and direct interaction with original assets. The [original encoding implementation](../src/spore.cell) and its [signed evidence](SIGNED_NODE.md) retain their measured scope. Reusing an older encoding in an interoperability test does not broaden that scope.
 
 ## What to compare
 

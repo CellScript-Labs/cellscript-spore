@@ -12,3 +12,5 @@ RUN_DIR=$(mktemp -d "$PWD/target/devnet.XXXXXXXX")
 export RUN_DIR
 printf 'Local evidence directory %s\n' "$RUN_DIR"
 cargo run --locked --manifest-path node/Cargo.toml
+cargo test --locked --test replay mixed::fresh -- --ignored --exact | tee "$RUN_DIR/mixed-vm.log"
+grep -Fq 'test result: ok. 1 passed;' "$RUN_DIR/mixed-vm.log"

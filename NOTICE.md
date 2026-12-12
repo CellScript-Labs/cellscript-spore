@@ -9,3 +9,5 @@ The test harness imports the pinned compiler's measurement and memory observer c
 Rust Spore and Cluster contracts, Molecule, Co-Build and separately executed extensions such as the Lua extension have different evidence boundaries.
 
 The disposable node harness adapts [the Nervina DEX runner](https://github.com/CellScript-Labs/cellscript-nervina-dex/tree/2b8dfef792685256ae507d7c6b1dfc1036c25c5c/node) under the same MIT license, copyright 2026 CellScript Grand Translation Programme contributors.
+
+The mixed transaction helpers adapt the [Co-Build admission study](https://github.com/CellScript-Labs/cellscript-cobuild/tree/b6193d6cbd96a90a421d0d40a0239efa633f5a27/research/mixed-bundle) and [Nervina DEX ledger](https://github.com/CellScript-Labs/cellscript-nervina-dex/blob/27482e2da393f1a4e153cf0286fce3740d60b0e8/tests/support/native_ledger.rs) under the same MIT license, copyright 2026 CellScript Grand Translation Programme contributors.

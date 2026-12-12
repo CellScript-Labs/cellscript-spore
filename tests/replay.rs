@@ -129,11 +129,7 @@ fn fixture(elf: &[u8], c: Case) -> Value {
 fn selected_predicate_in_ckb_vm() {
     let program = cellscript::compile_file_with_entry_action(
         "src/main.cell",
-        cellscript::CompileOptions {
-            target: Some("riscv64-elf".into()),
-            target_profile: Some("ckb".into()),
-            ..Default::default()
-        },
+        cellscript::CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() },
         "verify",
     )
     .unwrap();
@@ -173,7 +169,28 @@ fn scenarios() -> Vec<Case> {
 
 #[path = "support/lifecycle.rs"]
 mod lifecycle;
+#[path = "support/mixed.rs"]
+mod mixed;
 #[path = "support/transfers.rs"]
 mod transfers;
 #[path = "../src/wire.rs"]
 mod wire;
+
+fn native_report(name: &str, rows: Vec<Value>, count: usize) {
+    assert_eq!(rows.len(), count);
+    std::fs::write(format!("target/native-{name}.json"), serde_json::to_string_pretty(&rows).unwrap() + "\n").unwrap();
+    let frozen = std::fs::read_to_string(format!("docs/native-{name}.json")).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&frozen).unwrap(), json!(rows));
+}
+
+#[test]
+fn shared_predicates_match_the_frozen_module() {
+    let old = include_str!("../src/spore.cell");
+    let new = include_str!("../src/native.cell");
+    for (start, end) in
+        [("private resource Payload", "private fn matches_from"), ("private fn first_char", "private struct ActionSpan")]
+    {
+        let shared = old.split_once(start).unwrap().1.split_once(end).unwrap().0;
+        assert!(new.split_once(start).unwrap().1.starts_with(shared));
+    }
+}
