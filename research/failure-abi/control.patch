@@ -1,0 +1,6 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index ae3b7fd..d77411b 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -302,0 +303 @@ dependencies = [
++ "base64 0.22.1",

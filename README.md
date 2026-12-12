@@ -1,6 +1,6 @@
 # Spore in CellScript
 
-**Experimental research.** One Spore Type entry matches 103 paired CKB-VM verdicts for mint, transfer and burn. Both implementations completed a signed lifecycle on a disposable CKB node. Do not use these artifacts to control funds.
+**Experimental research at the original compiler pin.** One Spore Type entry matches 103 paired CKB-VM verdicts for mint, transfer and burn. Both implementations completed a signed lifecycle on a disposable CKB node. Do not use these artifacts to control funds.
 
 | Reference | Identity |
 | --- | --- |
@@ -20,6 +20,10 @@ We would also be happy to continue supporting the implementation through improve
 
 Until such an arrangement is established, this repository remains an independent research implementation. It does not imply endorsement by or affiliation with the original protocol team.
 
+
+## 0.40 Failure ABI trial
+
+The mapped Spore Type Script matched **103/103 verdicts and numeric exits** in the original paired corpus. All 58 rejections agreed, up from 1/58 on the historical translation. See the [separate source, signed node trials, costs and replay instructions](research/failure-abi/README.md). The default build and the results below retain the original compiler pin.
 
 ## What runs today
 

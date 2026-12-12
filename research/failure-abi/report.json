@@ -1,0 +1,570 @@
+{
+  "schema": "grand-translation-failure-abi-pilot-v1",
+  "baseline": "40976c598e1c3b7ca085967071cab70ba8608d8e",
+  "upstream": "9e577ea6b5f2fb9cbf555e9e86effcc037c78039",
+  "historical_compiler": "1f465296582894c0269e890a6fd05c8f9fc1e1b8",
+  "control_compiler": "72c1bc7fa3f55c1218201bde1395682c7289fad6",
+  "compiler": "9cd120e5875083fdd4e9daf3d6c2de7211df37bd",
+  "equivalence_proven": false,
+  "entries": {
+    "spore": {
+      "source": "src/spore.cell",
+      "control_source": {
+        "sha256": "4c5a7d097141aa45a88f769aea2ef827717385a46f4d933d730a334e78cdcf69",
+        "physical_lines": 431,
+        "source_bytes": 18925
+      },
+      "mapped_source": {
+        "sha256": "b31e7506aecfd61c3f93691fd40c1b38447444b8d1d60afcc2e70a1503eadf9d",
+        "physical_lines": 518,
+        "source_bytes": 24205
+      },
+      "control_effects": {
+        "context_reads": [
+          {
+            "source": {
+              "kind": "cell-dep"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "cell-dep"
+            },
+            "access": "cell-data"
+          },
+          {
+            "source": {
+              "kind": "cell-dep"
+            },
+            "access": "lock-script"
+          },
+          {
+            "source": {
+              "kind": "cell-dep"
+            },
+            "access": "type-script"
+          },
+          {
+            "source": {
+              "kind": "current-script"
+            },
+            "access": "script"
+          },
+          {
+            "source": {
+              "kind": "group-input"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "group-input"
+            },
+            "access": "cell-data"
+          },
+          {
+            "source": {
+              "kind": "group-input"
+            },
+            "access": "lock-script"
+          },
+          {
+            "source": {
+              "kind": "group-input"
+            },
+            "access": "type-script"
+          },
+          {
+            "source": {
+              "kind": "group-output"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "group-output"
+            },
+            "access": "cell-data"
+          },
+          {
+            "source": {
+              "kind": "group-output"
+            },
+            "access": "lock-script"
+          },
+          {
+            "source": {
+              "kind": "group-output"
+            },
+            "access": "type-script"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "lock-script"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "out-point"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "since"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "type-script"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "witness"
+          },
+          {
+            "source": {
+              "kind": "output"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "output"
+            },
+            "access": "lock-script"
+          },
+          {
+            "source": {
+              "kind": "output"
+            },
+            "access": "type-script"
+          }
+        ],
+        "lifecycle_ops": [],
+        "process_ops": []
+      },
+      "mapped_effects": {
+        "context_reads": [
+          {
+            "source": {
+              "kind": "cell-dep"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "cell-dep"
+            },
+            "access": "cell-data"
+          },
+          {
+            "source": {
+              "kind": "cell-dep"
+            },
+            "access": "lock-script"
+          },
+          {
+            "source": {
+              "kind": "cell-dep"
+            },
+            "access": "type-script"
+          },
+          {
+            "source": {
+              "kind": "current-script"
+            },
+            "access": "script"
+          },
+          {
+            "source": {
+              "kind": "group-input"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "group-input"
+            },
+            "access": "cell-data"
+          },
+          {
+            "source": {
+              "kind": "group-input"
+            },
+            "access": "lock-script"
+          },
+          {
+            "source": {
+              "kind": "group-input"
+            },
+            "access": "type-script"
+          },
+          {
+            "source": {
+              "kind": "group-output"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "group-output"
+            },
+            "access": "cell-data"
+          },
+          {
+            "source": {
+              "kind": "group-output"
+            },
+            "access": "lock-script"
+          },
+          {
+            "source": {
+              "kind": "group-output"
+            },
+            "access": "type-script"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "lock-script"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "out-point"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "since"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "type-script"
+          },
+          {
+            "source": {
+              "kind": "input"
+            },
+            "access": "witness"
+          },
+          {
+            "source": {
+              "kind": "output"
+            },
+            "access": "cardinality"
+          },
+          {
+            "source": {
+              "kind": "output"
+            },
+            "access": "lock-script"
+          },
+          {
+            "source": {
+              "kind": "output"
+            },
+            "access": "type-script"
+          }
+        ],
+        "lifecycle_ops": [],
+        "process_ops": []
+      },
+      "control_proof_records": 109,
+      "mapped_proof_records": 177,
+      "mapped_failure_proofs": 59,
+      "failure_abi": {
+        "schema": "cellscript-failure-abi-v1",
+        "assignments": [
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "ClusterCellNotInDep",
+            "exit": 6
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "ClusterOwnershipVerifyFailed",
+            "exit": 7
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "ClusterRequiresMutantApplied",
+            "exit": 73
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "ConflictCreation",
+            "exit": 67
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "DestroyImmortalNFT",
+            "exit": 65
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "EmptyContent",
+            "exit": 66
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "Illformed",
+            "exit": 80
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "IndexOutOfBound",
+            "exit": 1
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "InvaliMainType",
+            "exit": 81
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "InvalidClusterData",
+            "exit": 5
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "InvalidContentType",
+            "exit": 64
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "InvalidMultipartContent",
+            "exit": 69
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "InvalidParamValue",
+            "exit": 84
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "InvalidParams",
+            "exit": 83
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "InvalidSporeData",
+            "exit": 62
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "InvalidSporeID",
+            "exit": 63
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "InvliadCoBuildWitnessLayout",
+            "exit": 8
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "ModifySporePermanentField",
+            "exit": 61
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "MultipleSpend",
+            "exit": 68
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "MutantIDNotValid",
+            "exit": 85
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "SporeActionAddressesMismatch",
+            "exit": 13
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "SporeActionDuplicated",
+            "exit": 10
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "SporeActionFieldMismatch",
+            "exit": 12
+          },
+          {
+            "module": "spore::token",
+            "declaration": "SporeError",
+            "variant": "SporeActionMismatch",
+            "exit": 11
+          }
+        ]
+      },
+      "checker_accepted": true,
+      "strict_issues": 0
+    }
+  },
+  "samples": [
+    {
+      "name": "transfers",
+      "entry": "spore",
+      "additional": false,
+      "pairs": 53,
+      "accepted": 26,
+      "rejected": 27,
+      "before_exit_differences": 27,
+      "after_exit_differences": 0,
+      "unannotated_replay_sha256": "77935e06f86cfdde8005e37253a407b5ac3bca3c38365f8cb0c493d5a47640f5",
+      "candidate_replay_sha256": "31fed676458945b6d221c9da21a10108d7560d1b313edf7b0d625d3e16b86942",
+      "upstream": {
+        "elf_bytes": 75744,
+        "elf_sha256": "e4d2cb5dd8718b579327f90ae4d617e8d40c8f942758ba07a273273827753ca0",
+        "code_cell_shannons": 7580500000000,
+        "accepted_cycles": 2771319,
+        "rejected_cycles": 1755636,
+        "peak_stack_bytes": 2464,
+        "max_touched_bytes": 3166208
+      },
+      "historical": {
+        "elf_bytes": 36312,
+        "elf_sha256": "340e4281c9822efd60c84452d455a09703b3b646010c1603b72a27d53845a633",
+        "code_cell_shannons": 3637300000000,
+        "accepted_cycles": 2121937,
+        "rejected_cycles": 787402,
+        "peak_stack_bytes": 10752,
+        "max_touched_bytes": 53248
+      },
+      "control": {
+        "elf_bytes": 33520,
+        "elf_sha256": "ff90447b00286dd4d6bd391eb78491402e9c01e620141dc28dac9acd1e6e80d2",
+        "code_cell_shannons": 3358100000000,
+        "accepted_cycles": 2102531,
+        "rejected_cycles": 768243,
+        "peak_stack_bytes": 9632,
+        "max_touched_bytes": 53248
+      },
+      "mapped": {
+        "elf_bytes": 35408,
+        "elf_sha256": "b6c3bfe3d5254de3d4098ab4bde20831d53608b64a0dbce5c386d95bbb311b70",
+        "code_cell_shannons": 3546900000000,
+        "accepted_cycles": 2198331,
+        "rejected_cycles": 892789,
+        "peak_stack_bytes": 10784,
+        "max_touched_bytes": 53248
+      },
+      "negated_guards": {
+        "elf_bytes": 35568,
+        "elf_sha256": "95c8745faa25439f82139410201ee07a83da5a29c1acef069becbd167419247b",
+        "code_cell_shannons": 3562900000000,
+        "accepted_cycles": 2199846,
+        "rejected_cycles": 894110,
+        "peak_stack_bytes": 10816,
+        "max_touched_bytes": 53248
+      }
+    },
+    {
+      "name": "lifecycle",
+      "entry": "spore",
+      "additional": false,
+      "pairs": 50,
+      "accepted": 19,
+      "rejected": 31,
+      "before_exit_differences": 30,
+      "after_exit_differences": 0,
+      "unannotated_replay_sha256": "ad94f5bee081d33ea87caa2e98802f20bbc04a704fb1ae3702313bdf399a7812",
+      "candidate_replay_sha256": "913fdf5f91fa4ce9c18934832f94544c58308c7e540f4cee9ca791f1fd8c3620",
+      "upstream": {
+        "elf_bytes": 75744,
+        "elf_sha256": "e4d2cb5dd8718b579327f90ae4d617e8d40c8f942758ba07a273273827753ca0",
+        "code_cell_shannons": 7580500000000,
+        "accepted_cycles": 2079443,
+        "rejected_cycles": 2177886,
+        "peak_stack_bytes": 2560,
+        "max_touched_bytes": 3166208
+      },
+      "historical": {
+        "elf_bytes": 36312,
+        "elf_sha256": "340e4281c9822efd60c84452d455a09703b3b646010c1603b72a27d53845a633",
+        "code_cell_shannons": 3637300000000,
+        "accepted_cycles": 1254421,
+        "rejected_cycles": 1022598,
+        "peak_stack_bytes": 10752,
+        "max_touched_bytes": 53248
+      },
+      "control": {
+        "elf_bytes": 33520,
+        "elf_sha256": "ff90447b00286dd4d6bd391eb78491402e9c01e620141dc28dac9acd1e6e80d2",
+        "code_cell_shannons": 3358100000000,
+        "accepted_cycles": 1236361,
+        "rejected_cycles": 997067,
+        "peak_stack_bytes": 9792,
+        "max_touched_bytes": 53248
+      },
+      "mapped": {
+        "elf_bytes": 35408,
+        "elf_sha256": "b6c3bfe3d5254de3d4098ab4bde20831d53608b64a0dbce5c386d95bbb311b70",
+        "code_cell_shannons": 3546900000000,
+        "accepted_cycles": 1356947,
+        "rejected_cycles": 1120430,
+        "peak_stack_bytes": 10896,
+        "max_touched_bytes": 53248
+      },
+      "negated_guards": {
+        "elf_bytes": 35568,
+        "elf_sha256": "95c8745faa25439f82139410201ee07a83da5a29c1acef069becbd167419247b",
+        "code_cell_shannons": 3562900000000,
+        "accepted_cycles": 1357986,
+        "rejected_cycles": 1122025,
+        "peak_stack_bytes": 10896,
+        "max_touched_bytes": 53248
+      }
+    }
+  ]
+}
