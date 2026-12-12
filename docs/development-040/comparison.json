@@ -1,0 +1,129 @@
+{
+  "source_revision": "4b96e4800f8a1ea16fb1af0d48d3b6b3322df301",
+  "public_compiler": "1f465296582894c0269e890a6fd05c8f9fc1e1b8",
+  "development_before": "3ebcd53b3ccdc004ea1a9878631c065d0890edfc",
+  "development_after": "5ee88b6773c32414161431d1c9915cdb214c81cb",
+  "source": "src/spore.cell",
+  "entry": "Action(verify)",
+  "public_elf_sha256": "340e4281c9822efd60c84452d455a09703b3b646010c1603b72a27d53845a633",
+  "both_development_elf_sha256": "ff90447b00286dd4d6bd391eb78491402e9c01e620141dc28dac9acd1e6e80d2",
+  "runtime_proof_records": [
+    84,
+    101,
+    109
+  ],
+  "same_selected_effect_facts": true,
+  "strict_issues": 0,
+  "public_snapshot_matched": false,
+  "replay_runs": 2,
+  "measurements": [
+    {
+      "slug": "spore",
+      "entry": "spore",
+      "fixture": "transfers",
+      "rows": 53,
+      "original_sha256": "51a2490960c484040a1f84f3f6c574b8dd9f1caa99f48b4f6fb3d74b932dcb27",
+      "new_sha256": "77935e06f86cfdde8005e37253a407b5ac3bca3c38365f8cb0c493d5a47640f5",
+      "old_bytes": 36312,
+      "new_bytes": 33520,
+      "public": {
+        "all": {
+          "rows": 53,
+          "cycles": 2909339,
+          "max_parent_stack": 10752,
+          "max_parent_touched": 53248
+        },
+        "accepted": {
+          "rows": 26,
+          "cycles": 2121937,
+          "max_parent_stack": 10752,
+          "max_parent_touched": 53248
+        },
+        "rejected": {
+          "rows": 27,
+          "cycles": 787402,
+          "max_parent_stack": 10752,
+          "max_parent_touched": 53248
+        }
+      },
+      "development": {
+        "all": {
+          "rows": 53,
+          "cycles": 2870774,
+          "max_parent_stack": 9632,
+          "max_parent_touched": 53248
+        },
+        "accepted": {
+          "rows": 26,
+          "cycles": 2102531,
+          "max_parent_stack": 9632,
+          "max_parent_touched": 53248
+        },
+        "rejected": {
+          "rows": 27,
+          "cycles": 768243,
+          "max_parent_stack": 9632,
+          "max_parent_touched": 53248
+        }
+      },
+      "secondary_groups": 0,
+      "exact_translated_exits_retained": 53,
+      "unchanged_reference_rows": 53,
+      "cycles_increased": 0
+    },
+    {
+      "slug": "spore",
+      "entry": "spore",
+      "fixture": "lifecycle",
+      "rows": 50,
+      "original_sha256": "233ff12ec6df8ffbe72e9c345de6149fb10004f4c576bfc5960c26898533485b",
+      "new_sha256": "ad94f5bee081d33ea87caa2e98802f20bbc04a704fb1ae3702313bdf399a7812",
+      "old_bytes": 36312,
+      "new_bytes": 33520,
+      "public": {
+        "all": {
+          "rows": 50,
+          "cycles": 2277019,
+          "max_parent_stack": 10752,
+          "max_parent_touched": 53248
+        },
+        "accepted": {
+          "rows": 19,
+          "cycles": 1254421,
+          "max_parent_stack": 10752,
+          "max_parent_touched": 53248
+        },
+        "rejected": {
+          "rows": 31,
+          "cycles": 1022598,
+          "max_parent_stack": 10752,
+          "max_parent_touched": 53248
+        }
+      },
+      "development": {
+        "all": {
+          "rows": 50,
+          "cycles": 2233428,
+          "max_parent_stack": 9792,
+          "max_parent_touched": 53248
+        },
+        "accepted": {
+          "rows": 19,
+          "cycles": 1236361,
+          "max_parent_stack": 9792,
+          "max_parent_touched": 53248
+        },
+        "rejected": {
+          "rows": 31,
+          "cycles": 997067,
+          "max_parent_stack": 9792,
+          "max_parent_touched": 53248
+        }
+      },
+      "secondary_groups": 0,
+      "exact_translated_exits_retained": 50,
+      "unchanged_reference_rows": 50,
+      "cycles_increased": 0
+    }
+  ]
+}

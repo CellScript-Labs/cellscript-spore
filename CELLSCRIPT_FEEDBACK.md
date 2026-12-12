@@ -97,3 +97,7 @@ Rows are one-based within their JSON file. The two `Mutated` transfers exercise 
 | burn | 47 | `LastTrue` | 65 | 5 |
 | burn | 48 | `BadParameter` | 83 | 5 |
 | burn | 49 | `BurnBadMedia` | 80 | 5 |
+
+## Spore Type compiler comparison · Informational · 2026-12-12
+
+[Reproduction, measurements and replay files](docs/development-040/README.md) cover 103 paired cases. Expected stable verdicts and bounded resource costs on identical sources. Compared with `1f465296`, both local development builds `3ebcd53b` and `5ee88b677` preserved every exit but changed the program and its costs. The two development executables match each other byte for byte. Both corpora use fewer cycles and a smaller program. The deployment identity and some witness digests change. Always bind the rebuilt Type script before comparing or signing those witnesses. The public fixtures remain pinned. Their exact cost snapshots reject the development output.
