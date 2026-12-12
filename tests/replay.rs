@@ -166,3 +166,6 @@ fn scenarios() -> Vec<Case> {
         Case { before: base, after: spore(b"x"), ..case("different content length", false) },
     ]
 }
+
+#[path = "support/transfers.rs"]
+mod transfers;

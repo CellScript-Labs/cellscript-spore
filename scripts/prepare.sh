@@ -17,3 +17,4 @@ checkout() {
 }
 mkdir -p .deps
 checkout .deps/cellscript https://github.com/CellScript-Labs/CellScript.git "$(cat compiler.rev)"
+checkout .deps/spore https://github.com/sporeprotocol/spore-contract.git "$(cat upstream.rev)"

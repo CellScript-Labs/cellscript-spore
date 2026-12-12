@@ -1,6 +1,6 @@
 # Spore in CellScript
 
-**Experimental research.** A partial translation with 6 CellScript CKB-VM scenarios. Paired original-binary replay is outstanding. Do not use these artifacts to control funds.
+**Experimental research.** The transfer subset agrees on 26 of 27 paired CKB-VM cases. A valid JPEG transfer remains unsupported. Do not use these artifacts to control funds.
 
 | Reference | Identity |
 | --- | --- |
@@ -24,17 +24,18 @@ Until such an arrangement is established, this repository remains an independent
 
 Spore transfers change custody while preserving permanent data. The Type predicate requires one group input and one group output and compares every data byte, including the final byte of a 300-byte content field. The fixture builds Molecule SporeData with text/plain content and no cluster ID.
 
-[CellScript source](src/main.cell) · [Original entry](https://github.com/sporeprotocol/spore-contract/blob/9e577ea6b5f2fb9cbf555e9e86effcc037c78039/contracts/spore/src/entry.rs) · [Evidence and limits](docs/EQUIVALENCE.md) · [CellScript feedback](CELLSCRIPT_FEEDBACK.md)
+[Transfer source](src/transfer.cell) · [Paired replay](docs/TRANSFERS.md) · [Original entry](https://github.com/sporeprotocol/spore-contract/blob/9e577ea6b5f2fb9cbf555e9e86effcc037c78039/contracts/spore/src/entry.rs) · [Evidence and limits](docs/EQUIVALENCE.md) · [CellScript feedback](CELLSCRIPT_FEEDBACK.md)
 
-The fixture assumes successful decoding. MIME semantics, cluster and extension dependencies, payment aggregation, proxy and agent authorization, creation, immortality, destruction and Co-Build actions remain open. The equality loop needs a cost study at production sizes.
+The transfer entry checks text/plain SporeData with optional cluster bytes and a seal-first Co-Build TransferSpore action. General MIME and extension semantics, payments, creation, destruction, proxy and agent authorization remain open. The earlier six-case [permanent data predicate](src/main.cell) is a separate experiment.
 
 ## Reproduce
 
-On Linux x86-64, install Git, Bash, Rust via rustup, a C toolchain and standard build tools. The first run needs network access.
+On Linux x86-64, install Git, Bash, Rust via rustup, Clang and LLVM tools and standard build tools. The first run needs network access.
 
 ```bash
 rustup toolchain install 1.97.1 --profile minimal
+rustup toolchain install 1.74.0 --profile minimal --target riscv64imac-unknown-none-elf
 ./scripts/check.sh
 ```
 
-The script prepares pinned source dependencies locally and runs locked Cargo builds and tests. No sibling CellScript checkout is required. The build writes RISC-V ELF, metadata, lowering records and source maps to `target/artifacts` and passes all four to the independent checker. The replay writes `target/measurements.json` and checks it against the [recorded rows](docs/measurements.json). See [handover notes](docs/HANDOVER.md) before changing a pin.
+The script prepares pinned source dependencies locally and runs locked Cargo builds and tests. No sibling CellScript checkout is required. The build writes RISC-V ELF, metadata, lowering records and source maps to `target/artifacts` and passes all four to the independent checker. The paired test compares `target/transfers.json` with [the saved results](docs/transfers.json). The earlier predicate replay writes `target/measurements.json` and checks it against the [recorded rows](docs/measurements.json). See [handover notes](docs/HANDOVER.md) before changing a pin.
