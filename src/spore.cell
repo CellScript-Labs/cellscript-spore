@@ -1,5 +1,32 @@
 module spore::token;
 
+error SporeError {
+    IndexOutOfBound = 1,
+    InvalidClusterData = 5,
+    ClusterCellNotInDep = 6,
+    ClusterOwnershipVerifyFailed = 7,
+    InvliadCoBuildWitnessLayout = 8,
+    SporeActionDuplicated = 10,
+    SporeActionMismatch = 11,
+    SporeActionFieldMismatch = 12,
+    SporeActionAddressesMismatch = 13,
+    ModifySporePermanentField = 61,
+    InvalidSporeData = 62,
+    InvalidSporeID = 63,
+    InvalidContentType = 64,
+    DestroyImmortalNFT = 65,
+    EmptyContent = 66,
+    ConflictCreation = 67,
+    MultipleSpend = 68,
+    InvalidMultipartContent = 69,
+    ClusterRequiresMutantApplied = 73,
+    Illformed = 80,
+    InvaliMainType = 81,
+    InvalidParams = 83,
+    InvalidParamValue = 84,
+    MutantIDNotValid = 85,
+}
+
 // Views carry source locations. All data below is read as raw Molecule bytes.
 private resource Payload has store { size: u32, }
 
@@ -50,7 +77,7 @@ private struct IdPreimage has copy, drop, store, fixed, serializable, non_linear
     output_index: u64,
 }
 
-private fn valid_id(expected: Hash) -> bool {
+private fn valid_id() -> bool {
     let first = ckb::input::<Payload>(0);
     let identity = ckb::current_script_hash();
     let count = ckb::cell_count(source::output(0));
@@ -64,7 +91,15 @@ private fn valid_id(expected: Hash) -> bool {
                     previous_index: ckb::input_out_point_index(first),
                     output_index: i,
                 };
-                return ckb::hash_data_packed(preimage) == expected;
+                let expected = ckb::hash_data_packed(preimage);
+                if ckb::cell_type_size(candidate) == 85 {
+                    return Hash::from_bytes(ckb::cell_type_args32(candidate)) == expected;
+                }
+                if ckb::cell_type_size(candidate) < 85 { return false; }
+                for j in 0..32 {
+                    if ckb::cell_type_u8(candidate, 53 + j) != expected.0[j] as u64 { return false; }
+                }
+                return true;
             }
         }
     }
@@ -121,7 +156,8 @@ private fn media(start: u64, stop: u64, minting: bool, burning: bool) -> bool {
     let mut end = stop;
     while pos < end && whitespace(data_u8(minting, pos)) { pos += 1; }
     while end > pos && whitespace(data_u8(minting, end - 1)) { end = end - 1; }
-    if pos >= end || !first_char(data_u8(minting, pos)) { return false; }
+    require pos < end && data_u8(minting, pos) < 128 else SporeError::Illformed;
+    require first_char(data_u8(minting, pos)) else SporeError::InvaliMainType;
     let main_start = pos;
     while pos < end && token_char(data_u8(minting, pos)) { pos += 1; }
     if pos >= end || data_u8(minting, pos) != 47 { return false; }
@@ -141,7 +177,7 @@ private fn media(start: u64, stop: u64, minting: bool, burning: bool) -> bool {
     let mut boundary: u64 = 0;
     let mut length: u64 = 0;
     while pos < end {
-        if data_u8(minting, pos) != 59 { return false; }
+        require !(data_u8(minting, pos) != 59) else SporeError::InvalidParams;
         pos += 1;
         while pos < end {
             let space = data_u8(minting, pos);
@@ -150,9 +186,15 @@ private fn media(start: u64, stop: u64, minting: bool, burning: bool) -> bool {
         }
         if pos == end { break; }
         let key = pos;
-        if !first_char(data_u8(minting, pos)) { return false; }
+        require first_char(data_u8(minting, pos)) else SporeError::InvalidParams;
         while pos < end && token_char(data_u8(minting, pos)) { pos += 1; }
-        if pos >= end || data_u8(minting, pos) != 61 { return false; }
+        // A mutant[] parameter requires a list of 32-byte IDs in hex.
+        if key + 9 <= end && data_u64_le(minting, key) == 0x5d5b746e6174756d && data_u8(minting, key + 8) == 61 {
+            require key + 73 <= end else SporeError::MutantIDNotValid;
+            // Extension execution remains outside the translated scope.
+            return false;
+        }
+        require pos < end && data_u8(minting, pos) == 61 else SporeError::InvalidParams;
         let key_end = pos;
         pos += 1;
         let value = pos;
@@ -161,15 +203,15 @@ private fn media(start: u64, stop: u64, minting: bool, burning: bool) -> bool {
             let mut closed = false;
             while pos < end {
                 let c = data_u8(minting, pos);
-                if c > 127 || c == 10 { return false; }
+                require !(c > 127 || c == 10) else SporeError::InvalidParamValue;
                 pos += 1;
                 if c == 34 { closed = true; break; }
                 if c == 92 {
-                    if pos >= end || data_u8(minting, pos) > 127 { return false; }
+                    require !(pos >= end || data_u8(minting, pos) > 127) else SporeError::InvalidParamValue;
                     pos += 1;
                 }
             }
-            if !closed { return false; }
+            require closed else SporeError::InvalidParamValue;
         } else {
             while pos < end {
                 let c = data_u8(minting, pos);
@@ -193,10 +235,11 @@ private fn media(start: u64, stop: u64, minting: bool, burning: bool) -> bool {
         }
     }
     if multipart {
-        if boundary == 0 { return false; }
-        return has_boundary(stop, ckb::cell_data_u32_le(source::group_output(0), 12), boundary, length);
+        require !(boundary == 0) else SporeError::InvalidContentType;
+        require has_boundary(stop, ckb::cell_data_u32_le(source::group_output(0), 12), boundary, length) else SporeError::InvalidMultipartContent;
     }
-    return !(burning && immortal);
+    require !(burning && immortal) else SporeError::DestroyImmortalNFT;
+    return true;
 }
 
 // Code hashes from the pinned Spore build, including earlier frozen versions.
@@ -225,7 +268,11 @@ private fn plain_cluster(index: u64) -> bool {
     if name > 12 {
         end = ckb::cell_data_u32_le(dep, 12);
         if description + 4 > end || end > n { return false; }
-        if name == 16 && end != n { return false; }
+        if name == 16 && end != n {
+            if end + 4 > n || ckb::cell_data_u32_le(dep, end) != n - end - 4 { return false; }
+            // This implementation does not admit execution of extensions.
+            require end == n else SporeError::ClusterRequiresMutantApplied;
+        }
         if name > 16 && ckb::cell_data_u32_le(dep, 16) != end { return false; }
         let mut i: u64 = 16;
         while i < name {
@@ -251,7 +298,8 @@ private fn cluster_authorized(id: Hash) -> bool {
             }
         }
     }
-    if cluster == deps || !plain_cluster(cluster) { return false; }
+    require cluster != deps else SporeError::ClusterCellNotInDep;
+    require plain_cluster(cluster) else SporeError::InvalidClusterData;
     // A matching agent dependency takes precedence for Lock proxy mode.
     let mut authority = cluster;
     if agent != deps { authority = agent; }
@@ -288,14 +336,13 @@ private fn cluster_authorized(id: Hash) -> bool {
 
 private fn valid_data(minting: bool, burning: bool) -> bool {
     let size = data_size(minting);
-    if size < 27 || data_u32_le(minting, 0) != size { return false; }
+    if size < 24 || data_u32_le(minting, 0) != size { return false; }
     let mime = data_u32_le(minting, 4);
     let content = data_u32_le(minting, 8);
     let cluster = data_u32_le(minting, 12);
-    if mime < 16 || mime % 4 != 0 || content < mime + 7 || cluster < content + 4 || cluster > size { return false; }
+    if mime < 16 || mime % 4 != 0 || content < mime + 4 || cluster < content + 4 || cluster > size { return false; }
     if data_u32_le(minting, mime) != content - mime - 4 { return false; }
     if data_u32_le(minting, content) != cluster - content - 4 { return false; }
-    if minting && cluster == content + 4 { return false; }
     // Compatible tables may append fields after the optional cluster.
     let mut limit = size;
     let mut i: u64 = 16;
@@ -309,13 +356,27 @@ private fn valid_data(minting: bool, burning: bool) -> bool {
     if cluster != limit {
         if cluster + 4 > limit { return false; }
         if data_u32_le(minting, cluster) != limit - cluster - 4 { return false; }
-        if minting {
-            if cluster + 36 != limit { return false; }
-            let id = Hash::from_bytes(ckb::cell_data_bytes32(source::group_output(0), cluster + 4));
-            if !cluster_authorized(id) { return false; }
+    }
+    if minting {
+        require cluster > content + 4 else SporeError::EmptyContent;
+        require content > mime + 4 else SporeError::InvalidContentType;
+        require valid_id() else SporeError::InvalidSporeID;
+    } else {
+        if !burning {
+            let before = ckb::group_input::<Payload>(0);
+            let after = ckb::group_output::<Payload>(0);
+            require unchanged(before, after) else SporeError::ModifySporePermanentField;
         }
     }
-    return media(mime + 4, content, minting, burning);
+    require media(mime + 4, content, minting, burning) else SporeError::Illformed;
+    if minting {
+        if cluster != limit {
+            require cluster + 36 == limit else SporeError::ClusterCellNotInDep;
+            let id = Hash::from_bytes(ckb::cell_data_bytes32(source::group_output(0), cluster + 4));
+            require cluster_authorized(id) else SporeError::ClusterOwnershipVerifyFailed;
+        }
+    }
+    return true;
 }
 
 private struct ActionSpan { valid: bool, start: u64, stop: u64, }
@@ -366,8 +427,10 @@ private fn locate(position: u64) -> ActionSpan {
 public action verify() {
     let inputs = ckb::cell_count(source::group_input(0));
     let outputs = ckb::cell_count(source::group_output(0));
-    require inputs <= 1 && outputs <= 1;
-    require inputs + outputs > 0;
+    require outputs <= 1 else SporeError::ConflictCreation;
+    require inputs <= 1 else SporeError::MultipleSpend;
+    require inputs + outputs > 0 else SporeError::IndexOutOfBound;
+    require valid_data(inputs == 0, outputs == 0) else SporeError::InvalidSporeData;
     let total = witness::count();
     let mut position = total;
     let mut selected: u64 = 0;
@@ -375,57 +438,81 @@ public action verify() {
     for i in 0..total {
         let span = locate(i);
         if span.valid {
-            require position == total;
+            require position == total else SporeError::InvliadCoBuildWitnessLayout;
             position = i;
             selected = span.start;
             end = span.stop;
         }
     }
-    require selected > 0 && selected + 48 <= end;
+    require position != total else SporeError::InvliadCoBuildWitnessLayout;
+    require selected > 0 && selected + 48 <= end else SporeError::SporeActionDuplicated;
     let message = source::input(position);
     let variant = witness::u32_le(message, selected);
-    require witness::u32_le(message, selected + 4) == end - selected - 4;
+    require witness::u32_le(message, selected + 4) == end - selected - 4 else SporeError::InvliadCoBuildWitnessLayout;
     if inputs == 0 {
         // MintSpore { spore_id, to, data_hash }
         let after = ckb::group_output::<Payload>(0);
-        require valid_data(true, false);
         let to_len = ckb::cell_lock_size(after);
-        require variant == 0 && end == selected + 88 + to_len;
-        require witness::u32_le(message, selected + 8) == 16;
-        require witness::u32_le(message, selected + 12) == 48;
-        require witness::u32_le(message, selected + 16) == 52 + to_len;
+        require variant == 0 && end == selected + 88 + to_len else SporeError::SporeActionMismatch;
+        require witness::u32_le(message, selected + 8) == 16 else SporeError::InvliadCoBuildWitnessLayout;
+        require witness::u32_le(message, selected + 12) == 48 else SporeError::InvliadCoBuildWitnessLayout;
+        require witness::u32_le(message, selected + 16) == 52 + to_len else SporeError::InvliadCoBuildWitnessLayout;
         let expected = Hash::from_bytes(witness::bytes32(message, selected + 20));
-        require valid_id(expected);
-        ckb::require_cell_type_args_prefix32(after, expected.0);
-        require witness::u32_le(message, selected + 52) == 0;
-        require matches_to(position, selected + 56, after, to_len);
-        require Hash::from_bytes(witness::bytes32(message, selected + 56 + to_len)) == ckb::cell_data_hash_field(after);
+        let action_id = expected.0;
+        let script_size = ckb::cell_type_size(after);
+        if script_size == 85 {
+            require Hash::from_bytes(ckb::cell_type_args32(after)) == Hash::from_bytes(action_id) else SporeError::SporeActionFieldMismatch;
+        } else {
+            require script_size >= 85 else SporeError::SporeActionFieldMismatch;
+            for j in 0..32 {
+                require ckb::cell_type_u8(after, 53 + j) == action_id[j] as u64 else SporeError::SporeActionFieldMismatch;
+            }
+        }
+        require witness::u32_le(message, selected + 52) == 0 else SporeError::InvliadCoBuildWitnessLayout;
+        require matches_to(position, selected + 56, after, to_len) else SporeError::SporeActionAddressesMismatch;
+        require Hash::from_bytes(witness::bytes32(message, selected + 56 + to_len)) == ckb::cell_data_hash_field(after) else SporeError::SporeActionFieldMismatch;
     } else {
         let before = ckb::group_input::<Payload>(0);
         let from_len = ckb::cell_lock_size(before);
-        require valid_data(false, outputs == 0);
         if outputs == 0 {
             // BurnSpore { spore_id, from }
-            require variant == 2 && end == selected + 52 + from_len;
-            require witness::u32_le(message, selected + 8) == 12;
-            require witness::u32_le(message, selected + 12) == 44;
-            ckb::require_cell_type_args_prefix32(before, witness::bytes32(message, selected + 16));
-            require witness::u32_le(message, selected + 48) == 0;
-            require matches_from(position, before, selected + 52, from_len);
+            require variant == 2 && end == selected + 52 + from_len else SporeError::SporeActionMismatch;
+            require witness::u32_le(message, selected + 8) == 12 else SporeError::InvliadCoBuildWitnessLayout;
+            require witness::u32_le(message, selected + 12) == 44 else SporeError::InvliadCoBuildWitnessLayout;
+            let action_id = witness::bytes32(message, selected + 16);
+            let script_size = ckb::cell_type_size(before);
+            if script_size == 85 {
+                require Hash::from_bytes(ckb::cell_type_args32(before)) == Hash::from_bytes(action_id) else SporeError::SporeActionFieldMismatch;
+            } else {
+                require script_size >= 85 else SporeError::SporeActionFieldMismatch;
+                for j in 0..32 {
+                    require ckb::cell_type_u8(before, 53 + j) == action_id[j] as u64 else SporeError::SporeActionFieldMismatch;
+                }
+            }
+            require witness::u32_le(message, selected + 48) == 0 else SporeError::InvliadCoBuildWitnessLayout;
+            require matches_from(position, before, selected + 52, from_len) else SporeError::SporeActionAddressesMismatch;
         } else {
             // TransferSpore { spore_id, from, to }
             let after = ckb::group_output::<Payload>(0);
-            require unchanged(before, after);
             let to_len = ckb::cell_lock_size(after);
-            require variant == 1 && end == selected + 60 + from_len + to_len;
-            require witness::u32_le(message, selected + 8) == 16;
-            require witness::u32_le(message, selected + 12) == 48;
-            require witness::u32_le(message, selected + 16) == 52 + from_len;
-            ckb::require_cell_type_args_prefix32(before, witness::bytes32(message, selected + 20));
-            require witness::u32_le(message, selected + 52) == 0;
-            require matches_from(position, before, selected + 56, from_len);
-            require witness::u32_le(message, selected + 56 + from_len) == 0;
-            require matches_to(position, selected + 60 + from_len, after, to_len);
+            require variant == 1 && end == selected + 60 + from_len + to_len else SporeError::SporeActionMismatch;
+            require witness::u32_le(message, selected + 8) == 16 else SporeError::InvliadCoBuildWitnessLayout;
+            require witness::u32_le(message, selected + 12) == 48 else SporeError::InvliadCoBuildWitnessLayout;
+            require witness::u32_le(message, selected + 16) == 52 + from_len else SporeError::InvliadCoBuildWitnessLayout;
+            let action_id = witness::bytes32(message, selected + 20);
+            let script_size = ckb::cell_type_size(before);
+            if script_size == 85 {
+                require Hash::from_bytes(ckb::cell_type_args32(before)) == Hash::from_bytes(action_id) else SporeError::SporeActionFieldMismatch;
+            } else {
+                require script_size >= 85 else SporeError::SporeActionFieldMismatch;
+                for j in 0..32 {
+                    require ckb::cell_type_u8(before, 53 + j) == action_id[j] as u64 else SporeError::SporeActionFieldMismatch;
+                }
+            }
+            require witness::u32_le(message, selected + 52) == 0 else SporeError::InvliadCoBuildWitnessLayout;
+            require matches_from(position, before, selected + 56, from_len) else SporeError::SporeActionAddressesMismatch;
+            require witness::u32_le(message, selected + 56 + from_len) == 0 else SporeError::InvliadCoBuildWitnessLayout;
+            require matches_to(position, selected + 60 + from_len, after, to_len) else SporeError::SporeActionAddressesMismatch;
         }
     }
 }
