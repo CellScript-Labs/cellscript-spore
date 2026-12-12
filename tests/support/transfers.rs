@@ -150,8 +150,7 @@ fn execute(elf: &[u8], change: Variation, len: usize, expected: bool) -> Value {
     let mut trailing = message(&ty, &sender, &receiver, ExtraActionAfter);
     // The second entry's Bytes length must agree with its table boundary.
     let trailing_len = trailing.len();
-    let payload_bytes =
-        wire::action(&[0; 32], wire::Operation::Transfer { from: sender.as_slice(), to: receiver.as_slice() }).len();
+    let payload_bytes = wire::action(&[0; 32], wire::Operation::Transfer { from: sender.as_slice(), to: receiver.as_slice() }).len();
     trailing[trailing_len - payload_bytes - 4] ^= 1;
     let empty = [word(0xff000001), table(&[bytes(&[]), table(&[word(4)])])].concat();
     let witnesses = match change {
@@ -240,10 +239,11 @@ fn paired_plain_transfer() {
         let a = execute(&reference, variation, length, rust_exit == 0);
         assert_eq!(a["exit"], rust_exit);
         let b = execute(translated, variation, length, rust_exit == 0);
+        assert_eq!(b["exit"], a["exit"]);
         assert_eq!(a["tx_bytes"], b["tx_bytes"]);
         rows.push(json!({"variation":variation,"content_bytes":length,"upstream":a,"cellscript":b}));
     }
     std::fs::write("target/transfers.json", serde_json::to_string_pretty(&rows).unwrap() + "\n").unwrap();
-    let frozen = std::fs::read_to_string("docs/transfers.json").unwrap();
+    let frozen = std::fs::read_to_string("docs/failure-abi/transfers.json").unwrap();
     assert_eq!(serde_json::from_str::<Value>(&frozen).unwrap(), json!(rows));
 }

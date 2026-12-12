@@ -8,8 +8,7 @@ fn main() {
     for name in ["main", "spore"] {
         let src = format!("src/{name}.cell");
         let file = Utf8Path::new("target/artifacts").join(format!("{name}.elf"));
-        let opts =
-            CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() };
+        let opts = CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() };
         let program =
             cellscript::compile_file_with_entry_action(src.as_str(), opts, "verify").unwrap_or_else(|e| panic!("{src}: {e:?}"));
         program.validate().unwrap();
@@ -24,6 +23,12 @@ fn main() {
                 .filter_map(|operation| operation.call.as_ref());
             assert!(calls.clone().any(|call| call.target == "__ckb_cell_data_equal"));
             assert!(calls.clone().any(|call| call.target == "__ckb_hash_data_packed"));
+        }
+        if name != "main" {
+            let abi = program.metadata.typed_semantics.failure_abi.as_ref().expect("selected artifact needs its Failure ABI");
+            assert_eq!(abi.schema, cellscript_artifact_checker::FAILURE_ABI_SCHEMA);
+            assert!(!abi.assignments.is_empty());
+            assert!(abi.assignments.iter().all(|assignment| assignment.exit != 0));
         }
         program.write_to_path(&file).unwrap();
         let meta = program.default_metadata_path(&file);

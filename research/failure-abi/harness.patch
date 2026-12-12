@@ -1,0 +1,43 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index ae3b7fd..d77411b 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -302,0 +303 @@ dependencies = [
++ "base64 0.22.1",
+diff --git a/src/main.rs b/src/main.rs
+index e5ca911..2251155 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -11,2 +11 @@ fn main() {
+-        let opts =
+-            CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() };
++        let opts = CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() };
+@@ -27,0 +27,6 @@ fn main() {
++        if name != "main" {
++            let abi = program.metadata.typed_semantics.failure_abi.as_ref().expect("selected artifact needs its Failure ABI");
++            assert_eq!(abi.schema, cellscript_artifact_checker::FAILURE_ABI_SCHEMA);
++            assert!(!abi.assignments.is_empty());
++            assert!(abi.assignments.iter().all(|assignment| assignment.exit != 0));
++        }
+diff --git a/tests/support/lifecycle.rs b/tests/support/lifecycle.rs
+index 385c033..dc84d6b 100644
+--- a/tests/support/lifecycle.rs
++++ b/tests/support/lifecycle.rs
+@@ -280,0 +281 @@ fn paired_creation_and_destruction() {
++            assert_eq!(b["exit"], a["exit"]);
+@@ -288 +289 @@ fn paired_creation_and_destruction() {
+-    let frozen = std::fs::read_to_string("docs/lifecycle.json").unwrap();
++    let frozen = std::fs::read_to_string("docs/failure-abi/lifecycle.json").unwrap();
+diff --git a/tests/support/transfers.rs b/tests/support/transfers.rs
+index 12df7fa..d9fe8d5 100644
+--- a/tests/support/transfers.rs
++++ b/tests/support/transfers.rs
+@@ -153,2 +153 @@ fn execute(elf: &[u8], change: Variation, len: usize, expected: bool) -> Value {
+-    let payload_bytes =
+-        wire::action(&[0; 32], wire::Operation::Transfer { from: sender.as_slice(), to: receiver.as_slice() }).len();
++    let payload_bytes = wire::action(&[0; 32], wire::Operation::Transfer { from: sender.as_slice(), to: receiver.as_slice() }).len();
+@@ -242,0 +242 @@ fn paired_plain_transfer() {
++        assert_eq!(b["exit"], a["exit"]);
+@@ -247 +247 @@ fn paired_plain_transfer() {
+-    let frozen = std::fs::read_to_string("docs/transfers.json").unwrap();
++    let frozen = std::fs::read_to_string("docs/failure-abi/transfers.json").unwrap();

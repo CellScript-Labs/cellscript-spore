@@ -278,6 +278,7 @@ fn paired_creation_and_destruction() {
             let a = execute(&upstream, variant, burning, exit == 0);
             assert_eq!(a["exit"], exit);
             let b = execute(&compiled, variant, burning, exit == 0);
+            assert_eq!(b["exit"], a["exit"]);
             for key in ["tx_bytes", "type_args", "data_hash"] {
                 assert_eq!(a[key], b[key]);
             }
@@ -285,6 +286,6 @@ fn paired_creation_and_destruction() {
         }
     }
     std::fs::write("target/lifecycle.json", serde_json::to_string_pretty(&rows).unwrap() + "\n").unwrap();
-    let frozen = std::fs::read_to_string("docs/lifecycle.json").unwrap();
+    let frozen = std::fs::read_to_string("docs/failure-abi/lifecycle.json").unwrap();
     assert_eq!(serde_json::from_str::<Value>(&frozen).unwrap(), json!(rows));
 }
