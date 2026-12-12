@@ -35,43 +35,38 @@ enum Variation {
     Cluster,
     ChangedCluster,
     SecondWitness,
+    InvalidBefore,
+    InvalidAfter,
+    TruncatedHeader,
+    BadFinalAction,
+    EmptyAlongside,
+    WrongScriptAlongside,
+    InvalidOnly,
+    CompatExtraColumns,
+    MutatedExtraColumn,
+    ArgsSuffix,
+    Charset,
+    Immortal,
+    UnquotedWhitespace,
+    MissingEquals,
+    Quoted,
+    QuoteOpen,
 }
 
-fn word(v: usize) -> Vec<u8> {
-    u32::try_from(v).unwrap().to_le_bytes().to_vec()
-}
-
-fn table(fields: &[Vec<u8>]) -> Vec<u8> {
-    let mut pos = 4 * (fields.len() + 1);
-    let mut offsets = vec![];
-    for field in fields {
-        offsets.extend(word(pos));
-        pos += field.len();
-    }
-    [word(pos), offsets, fields.concat()].concat()
-}
-
-fn bytes(v: &[u8]) -> Vec<u8> {
-    [word(v.len()), v.to_vec()].concat()
-}
-
-fn address(s: &packed::Script) -> Vec<u8> {
-    [word(0), s.as_slice().to_vec()].concat()
-}
+use super::wire::{self, bytes, table, word};
 
 fn message(ty: &packed::Script, sender: &packed::Script, receiver: &packed::Script, change: Variation) -> Vec<u8> {
     use Variation::*;
     if change == NoMessage {
         return vec![];
     }
-    let mut id = ty.args().raw_data().to_vec();
+    let mut id = ty.args().raw_data()[..32].to_vec();
     if change == WrongId {
         id[0] ^= 1;
     }
-    let from = address(if change == WrongSender { receiver } else { sender });
-    let to = address(if change == WrongReceiver { sender } else { receiver });
-    let transfer = table(&[id, from, to]);
-    let body = [word(1), transfer].concat();
+    let from = if change == WrongSender { receiver } else { sender };
+    let to = if change == WrongReceiver { sender } else { receiver };
+    let body = wire::action(&id, wire::Operation::Transfer { from: from.as_slice(), to: to.as_slice() });
     let mut script_hash = ty.calc_script_hash().as_slice().to_vec();
     if change == OtherScript {
         script_hash[0] ^= 1;
@@ -103,8 +98,14 @@ fn execute(elf: &[u8], change: Variation, len: usize, expected: bool) -> Value {
     let code = ctx.deploy_cell(Bytes::copy_from_slice(elf));
     let sender = ctx.build_script(&aux, vec![0xa5; 20].into()).unwrap();
     let receiver = ctx.build_script(&aux, vec![0x45; if change == LongAddress { 177 } else { 20 }].into()).unwrap();
-    let ty = ctx.build_script(&code, vec![0x42; 32].into()).unwrap();
+    let ty = ctx.build_script(&code, vec![0x42; if change == ArgsSuffix { 37 } else { 32 }].into()).unwrap();
     let mime: &[u8] = match change {
+        Charset => b"text/plain;charset=utf-8",
+        Immortal => b"text/plain;immortal=true",
+        UnquotedWhitespace => b"  application/json; version=1  ; x=2  ",
+        MissingEquals => b"text/plain;flag",
+        Quoted => b"text/plain; title=\"example title\"",
+        QuoteOpen => b"text/plain; title=\"example",
         DifferentMime => b"image/jpeg",
         Png => b"image/png",
         Json => b"application/json",
@@ -120,11 +121,14 @@ fn execute(elf: &[u8], change: Variation, len: usize, expected: bool) -> Value {
     };
     let cluster = if matches!(change, Cluster | ChangedCluster) { bytes(&[0x42; 32]) } else { vec![] };
     let mut data = table(&[bytes(mime), bytes(&vec![0x6b; len]), cluster]);
+    if matches!(change, CompatExtraColumns | MutatedExtraColumn) {
+        data = table(&[bytes(mime), bytes(&vec![0x6b; len]), vec![], vec![0xaa], vec![1, 2]]);
+    }
     if change == BadData {
         data[4] += 1;
     }
     let mut after = data.clone();
-    if matches!(change, Mutated | ChangedCluster) {
+    if matches!(change, Mutated | ChangedCluster | MutatedExtraColumn) {
         *after.last_mut().unwrap() ^= 1;
     }
     let witness = message(&ty, &sender, &receiver, change);
@@ -142,8 +146,27 @@ fn execute(elf: &[u8], change: Variation, len: usize, expected: bool) -> Value {
     if change == SecondWitness {
         builder = builder.witness(Bytes::from_static(b"other").pack());
     }
-    for _ in 0..if change == ExtraMessage { 2 } else { 1 } {
-        builder = builder.witness(Bytes::copy_from_slice(&witness).pack());
+    let invalid = message(&ty, &sender, &receiver, BadTable);
+    let mut trailing = message(&ty, &sender, &receiver, ExtraActionAfter);
+    // The second entry's Bytes length must agree with its table boundary.
+    let trailing_len = trailing.len();
+    let payload_bytes =
+        wire::action(&[0; 32], wire::Operation::Transfer { from: sender.as_slice(), to: receiver.as_slice() }).len();
+    trailing[trailing_len - payload_bytes - 4] ^= 1;
+    let empty = [word(0xff000001), table(&[bytes(&[]), table(&[word(4)])])].concat();
+    let witnesses = match change {
+        InvalidBefore => vec![invalid, witness],
+        InvalidAfter => vec![witness, invalid],
+        TruncatedHeader => vec![word(0xff000001), witness],
+        BadFinalAction => vec![trailing, witness],
+        EmptyAlongside => vec![empty, witness],
+        WrongScriptAlongside => vec![witness, message(&ty, &sender, &receiver, OtherScript)],
+        InvalidOnly => vec![invalid, trailing],
+        ExtraMessage => vec![witness.clone(), witness],
+        _ => vec![witness],
+    };
+    for w in witnesses {
+        builder = builder.witness(Bytes::from(w).pack());
     }
     let tx = ctx.complete_tx(builder.build());
     let mut observation = observe(&ctx, &tx, &ty, ScriptGroupType::Type, elf, expected);
@@ -154,24 +177,9 @@ fn execute(elf: &[u8], change: Variation, len: usize, expected: bool) -> Value {
 #[test]
 fn paired_plain_transfer() {
     use Variation::*;
-    let program = cellscript::compile_file_with_entry_action(
-        "src/transfer.cell",
-        cellscript::CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() },
-        "verify",
-    )
-    .unwrap();
-    program.validate().unwrap();
-    let record = program.verified_lowering_record.as_ref().unwrap();
-    let calls = record
-        .typed_semantics
-        .entries
-        .iter()
-        .flat_map(|entry| &entry.blocks)
-        .flat_map(|block| &block.operations)
-        .filter_map(|operation| operation.call.as_ref());
-    assert!(calls.clone().any(|call| call.target == "__ckb_cell_data_equal"));
     let reference = std::fs::read("target/upstream.elf").expect("run ./scripts/reference.sh");
-    let translated = cellscript::strip_vm_abi_trailer(&program.artifact_bytes);
+    let compiled = std::fs::read("target/artifacts/spore.elf").expect("run cargo run --locked");
+    let translated = cellscript::strip_vm_abi_trailer(&compiled);
     let mut rows = vec![];
     for (variation, length, rust_exit) in [
         (Ordinary, 1, 0),
@@ -211,6 +219,22 @@ fn paired_plain_transfer() {
         (EmptySubtype, 300, 80),
         (NonUtf8, 300, 80),
         (BadExtension, 300, 85),
+        (InvalidBefore, 300, 0),
+        (InvalidAfter, 300, 0),
+        (TruncatedHeader, 300, 0),
+        (BadFinalAction, 300, 0),
+        (EmptyAlongside, 300, 8),
+        (WrongScriptAlongside, 300, 8),
+        (InvalidOnly, 300, 8),
+        (CompatExtraColumns, 300, 0),
+        (MutatedExtraColumn, 300, 61),
+        (ArgsSuffix, 300, 0),
+        (Charset, 300, 0),
+        (Immortal, 300, 0),
+        (UnquotedWhitespace, 300, 0),
+        (MissingEquals, 300, 83),
+        (Quoted, 300, 0),
+        (QuoteOpen, 300, 84),
     ] {
         eprintln!("{variation:?} {length}");
         let a = execute(&reference, variation, length, rust_exit == 0);

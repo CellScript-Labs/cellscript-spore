@@ -7,3 +7,5 @@ Spore is the work of Team Spore Protocol, including Code Monad, liyukun and ashu
 The test harness imports the pinned compiler's measurement and memory observer code under the [CellScript Core Team MIT notice](licenses/CellScript-MIT). The experiment does not redistribute the upstream contract source or binaries.
 
 Rust Spore and Cluster contracts, Molecule, Co-Build and separately executed extensions such as the Lua extension have different evidence boundaries.
+
+The disposable node harness adapts [the Nervina DEX runner](https://github.com/CellScript-Labs/cellscript-nervina-dex/tree/2b8dfef792685256ae507d7c6b1dfc1036c25c5c/node) under the same MIT license, copyright 2026 CellScript Grand Translation Programme contributors.

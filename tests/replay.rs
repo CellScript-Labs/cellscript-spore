@@ -129,7 +129,11 @@ fn fixture(elf: &[u8], c: Case) -> Value {
 fn selected_predicate_in_ckb_vm() {
     let program = cellscript::compile_file_with_entry_action(
         "src/main.cell",
-        cellscript::CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() },
+        cellscript::CompileOptions {
+            target: Some("riscv64-elf".into()),
+            target_profile: Some("ckb".into()),
+            ..Default::default()
+        },
         "verify",
     )
     .unwrap();
@@ -167,5 +171,9 @@ fn scenarios() -> Vec<Case> {
     ]
 }
 
+#[path = "support/lifecycle.rs"]
+mod lifecycle;
 #[path = "support/transfers.rs"]
 mod transfers;
+#[path = "../src/wire.rs"]
+mod wire;

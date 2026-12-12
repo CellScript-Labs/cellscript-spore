@@ -4,15 +4,18 @@
 
 [Upstream revision](https://github.com/sporeprotocol/spore-contract/tree/9e577ea6b5f2fb9cbf555e9e86effcc037c78039) · [Entry source](https://github.com/sporeprotocol/spore-contract/blob/9e577ea6b5f2fb9cbf555e9e86effcc037c78039/contracts/spore/src/entry.rs) · [Entry history](https://github.com/sporeprotocol/spore-contract/commits/9e577ea6b5f2fb9cbf555e9e86effcc037c78039/contracts/spore/src/entry.rs)
 
-The pinned README supersedes deployment instructions from earlier tags. Pin the actual code cell and version before considering migration.
+## Evidence by scope
 
-Spore transfers change custody while preserving permanent data. The Type predicate requires one group input and one group output and compares every data byte, including the final byte of a 300-byte content field. The fixture builds Molecule SporeData with text/plain content and no cluster ID.
+| Evidence | Result | Boundary |
+| --- | --- | --- |
+| [Paired VM observations](TRANSFERS.md) | 37 mints, 53 transfers, 13 burns. All verdicts agree | 57 of 58 rejections have different numeric exits |
+| [Upstream tests](../scripts/upstream.sh) | 49 original tests pass, 1 ignored. The replacement passes all 28 Spore tests | 16 of the 28 expect a panic and cannot isolate the reason by themselves |
+| [Signed integration chain](SIGNED_NODE.md) | Two deployments and six signed transactions committed. 18 negative dry runs rejected | One unclustered lifecycle per program. CI checks saved receipts offline |
+| [Artifact checks](../src/main.rs) | 84 ProofPlan records, no strict findings, 22 context reads, no lifecycle or process operations in EffectFacts | Structural and metadata checks. No general equivalence or two-mode bundle claim |
 
-Rust Spore and Cluster contracts, Molecule, Co-Build and separately executed extensions such as the Lua extension have different evidence boundaries.
+The [Spore Type](../src/spore.cell) performs explicit group reads. The creation, transfer and burn cases are transaction-level outcomes. EffectFacts reports the direct context reads used by the program. It does not reconstruct lifecycle roles from this control flow. The accompanying Cluster contracts, external extensions, owner Locks and deployment configuration have independent semantics.
 
-## Paired transfer experiment
-
-See [Co-Build transfers](TRANSFERS.md) for 27 paired cases including one known mismatch. The following results only describe the earlier predicate.
+The [reference entry](https://github.com/sporeprotocol/spore-contract/blob/9e577ea6b5f2fb9cbf555e9e86effcc037c78039/contracts/spore/src/entry.rs) executes extension logic in addition to the operations exercised here. The translation declines extension keys and required mutants. The MIME parser accepts a limited ASCII grammar. Fees, extension payments and Lua execution have no acceptance evidence. No public deployment identity has been established. Changing code hashes affects group identity, dependencies, action selectors and signatures. See [handover](HANDOVER.md).
 
 ## Permanent data experiment
 
@@ -27,9 +30,3 @@ This is a CellScript-only predicate experiment. Expected verdicts come from read
 | CellScript | 2440 | 2501 | 80469 | 101690 | 2656 | 12288 |
 
 The stack measurement is maximum displacement after argv setup. Touched memory counts distinct 4 KiB guest pages including initialization and syscalls. Neither is host RSS or a worst-case bound. The code cell estimate uses CKB occupied capacity for the measured bytes, a Lock with 20 argument bytes and no Type. It excludes transaction fees and upgrade infrastructure. The measurements cover only the listed inputs. A relative speed or size comparison requires the matching original program.
-
-## Acceptance boundary
-
-This initial test assumes successful decoding. The transfer experiment separately measures Molecule and Co-Build checks. Extensions, creation, destruction, proxy and agent authorization remain open.
-
-The independent checker admits structural artifact evidence. Strict ProofPlan issue counts are metadata checks. Review context reads, lifecycle effects and process effects in `target/artifacts/*.elf.meta.json`. No Developer or Architect ProtocolBundle acceptance, signed node run, production authorization, audit or mainnet identity is claimed. A new ELF can change the code hash, Script group identity, dependency path and signing message. A synthetic script hash is fixture-specific. See the [handover checklist](HANDOVER.md).

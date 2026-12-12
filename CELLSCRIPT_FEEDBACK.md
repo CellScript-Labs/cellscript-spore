@@ -2,9 +2,15 @@
 
 ## Evidence boundary · High · Open
 
-Run `./scripts/check.sh` and inspect [the paired observations](docs/transfers.json). The former JPEG mismatch was a limitation of the initial translation. The new token parser accepts it and all 37 pairs agree. MIME parameters, extension verification and signed node inclusion remain outside these cases.
+Run `./scripts/check.sh` on compiler `1f465296`. All 103 paired verdicts agree. The [original JPEG mismatch](https://github.com/CellScript-Labs/cellscript-spore/blob/64c9406006efac9e8a77a9f29bdfc7bd33063e50/docs/transfers.json) and the former tag-only witness count arose in the translation. The current tests include extra malformed witnesses, selected parameters, cluster membership and [signed node receipts](docs/SIGNED_NODE.md). Unrestricted MIME, required extensions, payments, and both bundle modes still need integration work. Record protocol implementation gaps separately from compiler behavior.
 
-Track these as integration gaps. No compiler defect is inferred from an unfinished protocol. Resolve them with generic role and witness bindings and compare against actual reference executions. Record each compiler change separately from the protocol revision.
+## Source evidence inside private helpers · Medium · Open
+
+A raw `u64` helper parameter rejects both concrete group sources during compilation with E1016 at line 0. A branch that preserves concrete source expressions compiles to 1,944 bytes. The expected diagnostic points at the expression that loses provenance. See the [minimal control and unfiled issue candidate](docs/ISSUE_SOURCE_EVIDENCE.md). The current implementation uses four read wrappers.
+
+## Native dependency warning · Low · Open
+
+With Rust 1.97.1 and compiler `1f465296`, run `cargo check --locked --manifest-path node/Cargo.toml` after preparation. The compiler emits a deprecation warning for `digest.as_slice()` in `src/cli/commands.rs:1402` under the node lockfile. The build and offline replay succeed. Prefer a supported slice reference and include this feature set in a warning-free build check.
 
 ## Typed views and witness helpers · Medium · Documentation
 
@@ -24,30 +30,66 @@ See the [unfiled issue candidate and minimal reproducer](https://github.com/Cell
 
 ## Exit compatibility inventory · Medium · Open
 
-Run `./scripts/check.sh` with compiler `1f465296` and the pinned dependencies. Inspect the [paired observations](docs/transfers.json) for the [translated entry](src/transfer.cell). For example, `DuplicateInput` returns 68 upstream and 5 in the translation. A client using the upstream numeric error table would need a stable way to distinguish these failures. All 37 verdicts agree, but 21 of 21 rejections have different numbers. Two different input sizes share the Mutated label. Use the row number to locate the exact witness.
+Run `./scripts/check.sh` on `1f465296` and inspect the [transfer](docs/transfers.json) and [mint and burn](docs/lifecycle.json) records. The [single entry](src/spore.cell) matches all 103 verdicts. Numeric results differ on 57 of 58 rejections. `ClusterInvalid` returns 5 in both programs. Coinciding numbers alone cannot establish a shared business error. For example, `DuplicateInput` returns 68 upstream and 5 here. Use the verified failing location for SDK diagnostics. See the [earlier cross-project issue candidate](https://github.com/CellScript-Labs/cellscript-nervina-dex/blob/2b8dfef792685256ae507d7c6b1dfc1036c25c5c/docs/ISSUE_EXIT_DIAGNOSTICS.md).
 
-Rows below are one-based positions in the paired array. Only differing exits are shown. Preserve the observed number and check the failing condition using the trace and the matching artifact before assigning a business meaning. See the [cross-project SDK issue candidate](https://github.com/CellScript-Labs/cellscript-nervina-dex/blob/2b8dfef792685256ae507d7c6b1dfc1036c25c5c/docs/ISSUE_EXIT_DIAGNOSTICS.md).
+Rows are one-based within their JSON file. The two `Mutated` transfers exercise different content sizes.
 
-| Row | Fixture | Upstream exit | Translated exit |
-| ---: | --- | ---: | ---: |
-| 6 | `DuplicateInput` | 68 | 5 |
-| 7 | `DuplicateOutput` | 67 | 5 |
-| 8 | `Mutated` | 61 | 5 |
-| 9 | `Mutated` | 61 | 5 |
-| 10 | `BadData` | 62 | 5 |
-| 11 | `WrongId` | 12 | 5 |
-| 12 | `WrongSender` | 13 | 5 |
-| 13 | `WrongReceiver` | 13 | 5 |
-| 14 | `OtherScript` | 10 | 5 |
-| 15 | `DuplicateAction` | 10 | 5 |
-| 16 | `NoMessage` | 8 | 5 |
-| 17 | `WrongUnion` | 8 | 5 |
-| 18 | `ReorderedFields` | 8 | 5 |
-| 19 | `BadTable` | 8 | 5 |
-| 20 | `ExtraMessage` | 8 | 5 |
-| 25 | `ChangedCluster` | 61 | 5 |
-| 33 | `NoSeparator` | 80 | 5 |
-| 34 | `BadMain` | 81 | 5 |
-| 35 | `EmptySubtype` | 80 | 5 |
-| 36 | `NonUtf8` | 80 | 5 |
-| 37 | `BadExtension` | 85 | 5 |
+| Phase | Row | Fixture | Upstream exit | Translated exit |
+| --- | ---: | --- | ---: | ---: |
+| transfer | 6 | `DuplicateInput` | 68 | 5 |
+| transfer | 7 | `DuplicateOutput` | 67 | 5 |
+| transfer | 8 | `Mutated` | 61 | 5 |
+| transfer | 9 | `Mutated` | 61 | 5 |
+| transfer | 10 | `BadData` | 62 | 5 |
+| transfer | 11 | `WrongId` | 12 | 38 |
+| transfer | 12 | `WrongSender` | 13 | 5 |
+| transfer | 13 | `WrongReceiver` | 13 | 5 |
+| transfer | 14 | `OtherScript` | 10 | 5 |
+| transfer | 15 | `DuplicateAction` | 10 | 5 |
+| transfer | 16 | `NoMessage` | 8 | 5 |
+| transfer | 17 | `WrongUnion` | 8 | 5 |
+| transfer | 18 | `ReorderedFields` | 8 | 5 |
+| transfer | 19 | `BadTable` | 8 | 5 |
+| transfer | 20 | `ExtraMessage` | 8 | 5 |
+| transfer | 25 | `ChangedCluster` | 61 | 5 |
+| transfer | 33 | `NoSeparator` | 80 | 5 |
+| transfer | 34 | `BadMain` | 81 | 5 |
+| transfer | 35 | `EmptySubtype` | 80 | 5 |
+| transfer | 36 | `NonUtf8` | 80 | 5 |
+| transfer | 37 | `BadExtension` | 85 | 5 |
+| transfer | 42 | `EmptyAlongside` | 8 | 5 |
+| transfer | 43 | `WrongScriptAlongside` | 8 | 5 |
+| transfer | 44 | `InvalidOnly` | 8 | 5 |
+| transfer | 46 | `MutatedExtraColumn` | 61 | 5 |
+| transfer | 51 | `MissingEquals` | 83 | 5 |
+| transfer | 53 | `QuoteOpen` | 84 | 5 |
+| mint | 6 | `WrongIndex` | 63 | 5 |
+| mint | 7 | `WrongSince` | 63 | 5 |
+| mint | 8 | `WrongOutpoint` | 63 | 5 |
+| mint | 9 | `WrongId` | 12 | 5 |
+| mint | 10 | `WrongDigest` | 12 | 5 |
+| mint | 11 | `WrongRecipient` | 13 | 5 |
+| mint | 12 | `MissingAction` | 8 | 5 |
+| mint | 13 | `WrongOperation` | 11 | 5 |
+| mint | 14 | `NoContent` | 66 | 5 |
+| mint | 15 | `NoMedia` | 64 | 5 |
+| mint | 16 | `BadMedia` | 80 | 5 |
+| mint | 17 | `ClusterWithoutDep` | 6 | 5 |
+| mint | 22 | `RequiresExtension` | 73 | 5 |
+| mint | 23 | `WrongClusterCode` | 6 | 5 |
+| mint | 24 | `WrongClusterId` | 6 | 5 |
+| mint | 25 | `OwnerAbsent` | 7 | 5 |
+| mint | 26 | `OwnerInputOnly` | 7 | 5 |
+| mint | 27 | `OwnerOutputOnly` | 7 | 5 |
+| mint | 29 | `AgentOverrides` | 7 | 5 |
+| mint | 31 | `MissingBoundary` | 64 | 5 |
+| mint | 33 | `MultipartWrong` | 69 | 5 |
+| mint | 34 | `MultipartQuoted` | 69 | 5 |
+| burn | 40 | `BurnWrongId` | 12 | 38 |
+| burn | 41 | `BurnWrongAddress` | 13 | 5 |
+| burn | 42 | `BurnWrongOperation` | 11 | 5 |
+| burn | 43 | `BurnWithoutMessage` | 8 | 5 |
+| burn | 44 | `ImmortalBurn` | 65 | 5 |
+| burn | 47 | `LastTrue` | 65 | 5 |
+| burn | 48 | `BadParameter` | 83 | 5 |
+| burn | 49 | `BurnBadMedia` | 80 | 5 |

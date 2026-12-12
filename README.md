@@ -1,6 +1,6 @@
 # Spore in CellScript
 
-**Experimental research.** The transfer subset agrees on 37 paired CKB-VM cases including JPEG and PNG. Do not use these artifacts to control funds.
+**Experimental research.** One Spore Type entry matches 103 paired CKB-VM verdicts for mint, transfer and burn. Both implementations completed a signed lifecycle on a disposable CKB node. Do not use these artifacts to control funds.
 
 | Reference | Identity |
 | --- | --- |
@@ -20,22 +20,22 @@ We would also be happy to continue supporting the implementation through improve
 
 Until such an arrangement is established, this repository remains an independent research implementation. It does not imply endorsement by or affiliation with the original protocol team.
 
+
 ## What runs today
 
-Spore transfers change custody while preserving permanent data. The Type predicate requires one group input and one group output and compares every data byte, including the final byte of a 300-byte content field. The fixture builds Molecule SporeData with text/plain content and no cluster ID.
+The [Spore Type](src/spore.cell) derives the mint ID from the first input and output position, validates the Co-Build action, preserves the entire Cell data during transfer and checks the immortal flag on burn. It supports selected MIME parameters and Cluster authorization paths. The owner's Lock signs the transaction. Cluster, Cluster Agent and Cluster Proxy remain upstream programs. Mutant extensions, payments and unrestricted MIME handling remain open. Changing the ELF changes the Script identity.
 
-[Transfer source](src/transfer.cell) · [Paired replay](docs/TRANSFERS.md) · [Original entry](https://github.com/sporeprotocol/spore-contract/blob/9e577ea6b5f2fb9cbf555e9e86effcc037c78039/contracts/spore/src/entry.rs) · [Evidence and limits](docs/EQUIVALENCE.md) · [CellScript feedback](CELLSCRIPT_FEEDBACK.md)
-
-The transfer entry checks parameter-free ASCII media types in SporeData with optional cluster bytes and a seal-first Co-Build TransferSpore action. General MIME and extension semantics, payments, creation, destruction, proxy and agent authorization remain open. The earlier six-case [permanent data predicate](src/main.cell) is a separate experiment.
+[Results and limits](docs/EQUIVALENCE.md) · [103 paired cases](docs/TRANSFERS.md) · [Signed node receipts](docs/SIGNED_NODE.md) · [Feedback](CELLSCRIPT_FEEDBACK.md) · [Handover](docs/HANDOVER.md)
 
 ## Reproduce
 
-On Linux x86-64, install Git, Bash, Rust via rustup, curl, xz, tar and LLVM tools and standard build tools. The first run needs network access.
+Use Linux x86-64 with Git, Bash, curl, xz, tar, LLVM, rustup and standard native build tools. The upstream host tests also use pkg-config and OpenSSL 3 development headers. The first run fetches pinned dependencies. No sibling checkout is required.
 
 ```bash
 rustup toolchain install 1.97.1 --profile minimal
 rustup toolchain install 1.74.0 --profile minimal --target riscv64imac-unknown-none-elf
 ./scripts/check.sh
+./scripts/upstream.sh
 ```
 
-The script prepares pinned source dependencies locally and runs locked Cargo builds and tests. No sibling CellScript checkout is required. The build writes RISC-V ELF, metadata, lowering records and source maps to `target/artifacts` and passes all four to the independent checker. The paired test compares `target/transfers.json` with [the saved results](docs/transfers.json). The earlier predicate replay writes `target/measurements.json` and checks it against the [recorded rows](docs/measurements.json). See [handover notes](docs/HANDOVER.md) before changing a pin.
+The first script builds both programs, verifies the ELF, metadata, lowering and source map, repeats all pairs, checks six earlier [predicate cases](docs/measurements.json) separately and recovers the signatures in the saved transactions. The second runs the original suite and loads the translated Type into the upstream Spore tests. CI runs both scripts. Use [the node instructions](docs/SIGNED_NODE.md) to repeat the live experiment.
