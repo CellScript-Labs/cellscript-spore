@@ -101,3 +101,7 @@ Rows are one-based within their JSON file. The two `Mutated` transfers exercise 
 ## Spore Type compiler comparison · Informational · 2026-12-12
 
 [Reproduction, measurements and replay files](docs/development-040/README.md) cover 103 paired cases. Expected stable verdicts and bounded resource costs on identical sources. Compared with `1f465296`, both local development builds `3ebcd53b` and `5ee88b677` preserved every exit but changed the program and its costs. The two development executables match each other byte for byte. Both corpora use fewer cycles and a smaller program. The deployment identity and some witness digests change. Always bind the rebuilt Type script before comparing or signing those witnesses. The public fixtures remain pinned. Their exact cost snapshots reject the development output.
+
+## Witness layout and signing coverage · Integration review
+
+With compiler `1f465296` and the [pinned reference](upstream.rev) run `cargo test --locked --test witness` after preparing the project. The [inventory](docs/witness.json) covers 6 application transactions and 12 slots, including 6 extras. The paired layouts, Lock and Type group positions and archived fingerprints pass. The branch-specific [witness policy](docs/WITNESS.md) lists signing and trust boundaries. The tests concern this corpus. Generic read coverage, conflicting writers and the signing order for new combinations still need review. Record any divergence with the exact upstream payload, reader, signing transcript and independent replay before assigning a compiler regression.

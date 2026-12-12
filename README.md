@@ -23,6 +23,8 @@ Until such an arrangement is established, this repository remains an independent
 
 ## What runs today
 
+[Witness handling and review](docs/WITNESS.md) · [Recorded layouts](docs/witness.json)
+
 The [Spore Type](src/spore.cell) derives the mint ID from the first input and output position, validates the Co-Build action, preserves the entire Cell data during transfer and checks the immortal flag on burn. It supports selected MIME parameters and Cluster authorization paths. The owner's Lock signs the transaction. Cluster, Cluster Agent and Cluster Proxy remain upstream programs. Mutant extensions, payments and unrestricted MIME handling remain open. Changing the ELF changes the Script identity.
 
 [Results and limits](docs/EQUIVALENCE.md) · [103 paired cases](docs/TRANSFERS.md) · [Signed node receipts](docs/SIGNED_NODE.md) · [Feedback](CELLSCRIPT_FEEDBACK.md) · [Handover](docs/HANDOVER.md)
