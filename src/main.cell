@@ -1,0 +1,14 @@
+module spore::permanent_fields;
+
+// Transfer branch after decoding SporeData. Compare each byte, including optional fields.
+action verify() {
+    let before = source::group_input(0);
+    let after = source::group_output(0);
+    require ckb::cell_count(before) == 1;
+    require ckb::cell_count(after) == 1;
+    let length = ckb::cell_data_size(before);
+    require length == ckb::cell_data_size(after);
+    for i in 0..length {
+        require ckb::cell_data_u8(before, i) == ckb::cell_data_u8(after, i);
+    }
+}
