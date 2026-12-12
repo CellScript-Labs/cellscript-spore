@@ -28,6 +28,10 @@ A downstream Rust consumer enabling only `vm-runner` with default features disab
 
 See the [unfiled issue candidate and minimal reproducer](https://github.com/CellScript-Labs/cellscript-ickb/blob/main/docs/ISSUE_NATIVE_FEATURES.md). Test the supported library feature combinations in isolation and gate CLI-only imports consistently. The same build configuration is used by all ten initial projects.
 
+### Compiler follow-up · 2026-12-12
+
+The failure remains reproducible on this repository's compiler pin. Local compiler change `af72b53ec` separates the CLI from the native library and adds a standalone VM feature check. A separate Rust consumer with default features disabled compiled with `vm-runner` alone and could reference the compiled ProtocolBundle checker. The native feature matrix and the host build of the WASM feature passed. Recheck at a published revision before retiring the compatibility entry.
+
 ## Exit compatibility inventory · Medium · Open
 
 Run `./scripts/check.sh` on `1f465296` and inspect the [transfer](docs/transfers.json) and [mint and burn](docs/lifecycle.json) records. The [single entry](src/spore.cell) matches all 103 verdicts. Numeric results differ on 57 of 58 rejections. `ClusterInvalid` returns 5 in both programs. Coinciding numbers alone cannot establish a shared business error. For example, `DuplicateInput` returns 68 upstream and 5 here. Use the verified failing location for SDK diagnostics. See the [earlier cross-project issue candidate](https://github.com/CellScript-Labs/cellscript-nervina-dex/blob/2b8dfef792685256ae507d7c6b1dfc1036c25c5c/docs/ISSUE_EXIT_DIAGNOSTICS.md).
