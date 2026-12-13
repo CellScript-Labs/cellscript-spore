@@ -34,3 +34,26 @@ for (const [index, row] of rows.entries()) {
   }
 }
 console.log('Verified both assurance modes and the current executable across ' + rows.length + ' projections.')
+
+const oldCases = json('research/mixed-bundle/cases.json')
+const newCases = json('research/current/cases.json')
+assert.equal(oldCases.length, 93)
+assert.equal(newCases.length, oldCases.length)
+let changedWitnesses = 0
+for (const [i, {suite, row, development: next}] of newCases.entries()) {
+  const prior = oldCases[i]
+  assert.deepEqual([suite, row], [prior.suite, prior.row])
+  for (const key of ['exit', 'data_hash', 'tx_bytes', 'type_args']) {
+    assert.deepEqual(next[key], prior.development[key], suite + '/' + row + '/' + key)
+  }
+  if (next.witnesses_sha256 !== prior.development.witnesses_sha256) changedWitnesses++
+  assert.ok(next.group_cycles < prior.development.group_cycles)
+}
+assert.equal(changedWitnesses, 90)
+function totals(cases) {
+  const rows = cases.map(x => x.development)
+  return [rows.reduce((sum, r) => sum + r.group_cycles, 0),
+    Math.max(...rows.map(r => r.stack_bytes)), Math.max(...rows.map(r => r.touched_bytes))]
+}
+assert.deepEqual(totals(oldCases), [3038782, 14528, 49152])
+assert.deepEqual(totals(newCases), [3033922, 10208, 45056])
