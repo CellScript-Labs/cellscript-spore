@@ -1,0 +1,5 @@
+--- a/research/mixed-bundle/src/main.rs
++++ b/research/mixed-bundle/src/main.rs
+@@ -85 +85 @@
+-    assert_eq!(hash(elf), "0x2aa1c12d2510e82f6f0c49758fc9805ec0ee1a213c9b8c8d63cda7d7b18445ec");
++    assert_eq!(hash(elf), "0xad9b88e0710f609a4ae20c4eedce6c5d937f95501518722ba662f4bc0e039859");

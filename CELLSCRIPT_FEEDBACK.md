@@ -158,3 +158,11 @@ The [new signed study](research/fused-conditions/) reproduces the
 earlier proof and effect digests, with 13 commits including setup and
 31 matching refusals. Changed ELFs require fresh deployment identities
 and signatures. Retain the separate program and receipt manifests.
+
+## Source coordinate transport · 48f9aa41b
+
+[The new signed replay](research/source-coordinate/) reduces the translated
+Type by a further 16 bytes and retains the original rejection codes.
+The joint transfer and burn now have both compiled-source and independent
+bundle checks on these exact signatures. The SDK comparison covers the
+native participant. A caller still needs to review all external groups.
