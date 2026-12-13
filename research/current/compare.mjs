@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: MIT
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+const json = path => JSON.parse(readFileSync(path))
+const control = json('research/mixed-bundle/evidence.json')
+const rows = json('research/current/evidence.json')
+const [dir] = process.argv.slice(2)
+const elf = readFileSync(dir + '/receipt.elf')
+assert.equal(elf.length, 28864)
+assert.equal(createHash('sha256').update(elf).digest('hex'), 'a0290ea396b901a35902e51f053c1a359d3abfba55914235866ad9480c9aa480')
+assert.equal(json(dir + '/metadata.json').runtime.proof_plan.length, 78)
+assert.equal(rows.length, 3)
+assert.equal(control.length, rows.length)
+for (const [index, row] of rows.entries()) {
+  const previous = control[index]
+  if (index === 2) {
+    assert.equal(row.step, 'misplaced')
+    assert.equal(row.node_type_exit, 25)
+    assert.equal(row.developer, 'witness 1 mixes raw and WitnessArgs claims')
+    assert.equal(row.architect, row.developer)
+    assert.match(row.signed_bytes_sha256, /^[0-9a-f]{64}$/)
+    assert.notEqual(row.signed_bytes_sha256, previous.signed_bytes_sha256)
+  } else {
+    assert.equal(row.developer, 'compiled-source')
+    assert.equal(row.architect, 'independent')
+    assert.notEqual(row.transaction, previous.transaction)
+    assert.notEqual(row.sha256, previous.sha256)
+  }
+  assert.deepEqual(Object.keys(row.recipe.actions), Object.keys(previous.recipe.actions))
+  for (const field of Object.keys(previous)) {
+    if (['recipe', 'sha256', 'transaction', 'signed_bytes_sha256'].includes(field)) continue
+    assert.deepEqual(row[field], previous[field], row.step + '/' + field)
+  }
+}
+console.log('Verified both assurance modes and the current executable across ' + rows.length + ' projections.')

@@ -1,5 +1,7 @@
 # Spore in CellScript
 
+**[0.40 signed deployment](research/current/)** — The signed transfer and burn keep the external Lock. Both modes reject the misplaced entry because slot 1 has conflicting raw and WitnessArgs claims. The node independently reports exit 25.
+
 [Native reimplementation and interoperability](docs/NATIVE.md) · New deployments prioritize equivalent authority, business outcomes and asset flows. Existing clients and Cells retain their protocol-specific requirements.
 
 **Experimental research.** The [native Type](src/native.cell) matches 87 mapped business verdicts. One owner [transferred an original and a native Spore atomically](docs/NATIVE_LIFECYCLE.md) and the recipient spent both. The [development Recipe study](research/mixed-bundle/) reproduces the signed bytes and rejects a conflicting layout.
