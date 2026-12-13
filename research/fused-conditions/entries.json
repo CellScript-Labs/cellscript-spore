@@ -1,0 +1,41 @@
+[
+  {
+    "path": "src/main.cell",
+    "kind": "action",
+    "name": "verify",
+    "entry": "src_main.cell-verify",
+    "after": {
+      "sha": "75456cb70faec01385e07f56237452021d1437db1363ceeff43aaa5970447b22",
+      "bytes": 2368,
+      "plans": 8,
+      "plan": "87c7af0e4528bb6b9b4a58acb6b064480c297884d8ea28e04eea10d8bf367df0",
+      "facts": "b00908d09c8fc4d135f5b26c267ef0e9359bcc4c543ada538ba205ab55dd2d1c"
+    }
+  },
+  {
+    "path": "src/native.cell",
+    "kind": "action",
+    "name": "apply_spore",
+    "entry": "src_native.cell-apply_spore",
+    "after": {
+      "sha": "8e5ac2e5152065f7fcbaf0acf7ec54c0f27b2739f0e0b0c6dac59c38da1feb08",
+      "bytes": 28792,
+      "plans": 78,
+      "plan": "047fd1b89e76ce514b1e478b6804195d3e684860a95aeb72aed53521aab672e3",
+      "facts": "1e45448cc6984105d5ce91db0bfaf814fbbb595c44ec4b76d2cbce215bf3e42a"
+    }
+  },
+  {
+    "path": "src/spore.cell",
+    "kind": "action",
+    "name": "verify",
+    "entry": "src_spore.cell-verify",
+    "after": {
+      "sha": "2086964492031893f0a43a09d92d2285cf2ba6f3024940f6e5d21b179c7055c9",
+      "bytes": 32968,
+      "plans": 94,
+      "plan": "3978156ae33e91a2b4adea2777a4e9dbca1965223c1d1f64af19303dd2593bf0",
+      "facts": "f065b611ceb8ab9785704f5fb8acd8d5ff2423daf55c982a4f37b3f255f96329"
+    }
+  }
+]

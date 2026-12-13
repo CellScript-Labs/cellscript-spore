@@ -150,3 +150,11 @@ The first Spore action with projected zero checks also failed strict mode. The a
 ## 0.40 deployment identity · high migration impact
 
 Reproduce with [the signed replay](research/current/) at `b52e7e278`. The previous signed records bind a different executable. Keep their deployment identities and issue fresh signatures for the new deployment. The VM comparison covers 87 lifecycle and transfer cases and six transport controls. The entry and wallet slots remain independent. A different executable identity still requires a new deployment.
+
+## Compiler 6c5ba6294 · checked branch fusion
+
+The native action and translated Type each shrink by 72 ELF bytes.
+The [new signed study](research/fused-conditions/) reproduces the
+earlier proof and effect digests, with 13 commits including setup and
+31 matching refusals. Changed ELFs require fresh deployment identities
+and signatures. Retain the separate program and receipt manifests.
