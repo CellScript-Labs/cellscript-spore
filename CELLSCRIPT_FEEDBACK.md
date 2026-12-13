@@ -8,9 +8,9 @@
 
 Run `./scripts/check.sh` on compiler `1f465296`. All 103 paired verdicts agree. The [original JPEG mismatch](https://github.com/CellScript-Labs/cellscript-spore/blob/64c9406006efac9e8a77a9f29bdfc7bd33063e50/docs/transfers.json) and the former tag-only witness count arose in the translation. The current tests include extra malformed witnesses, selected parameters, cluster membership and [signed node receipts](docs/SIGNED_NODE.md). Unrestricted MIME, required extensions, payments, and both bundle modes still need integration work. Record protocol implementation gaps separately from compiler behavior.
 
-## Source evidence inside private helpers · Medium · Open
+## Source evidence inside private helpers · Medium · Resolved on 0.40
 
-A raw `u64` helper parameter rejects both concrete group sources during compilation with E1016 at line 0. A branch that preserves concrete source expressions compiles to 1,944 bytes. The expected diagnostic points at the expression that loses provenance. See the [minimal control and unfiled issue candidate](docs/ISSUE_SOURCE_EVIDENCE.md). The current implementation uses four read wrappers.
+The [original example](docs/ISSUE_SOURCE_EVIDENCE.md) reached E1016 at line 0 on `1f465296`. At [80a5738be](research/selector-diagnostics/), both group selectors reach the private helper. The reader occupies 1,760 bytes and the branch control occupies 1,872 bytes on the same compiler. Changing the selector with arithmetic highlights the expression. Passing a number on one edge highlights the parameter. All three translated entry digests still match. See [#128](https://github.com/CellScript-Labs/CellScript/issues/128).
 
 ## Native dependency warning · Low · Open
 

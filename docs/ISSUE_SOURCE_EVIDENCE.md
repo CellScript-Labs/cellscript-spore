@@ -1,6 +1,6 @@
-# Issue candidate · Point E1016 at the lost Cell source
+# Historical reproduction of E1016 in a private reader
 
-**Medium, unfiled.** Reproduced on CellScript 0.33.0-alpha.2 at [1f465296](https://github.com/CellScript-Labs/CellScript/commit/1f465296582894c0269e890a6fd05c8f9fc1e1b8), Edition 2027, Rust 1.97.1, Linux x86-64. A release regression has yet to be established.
+[Resolved on 0.40](../research/selector-diagnostics/) · [#128](https://github.com/CellScript-Labs/CellScript/issues/128). Reproduced on CellScript 0.33.0-alpha.2 at [1f465296](https://github.com/CellScript-Labs/CellScript/commit/1f465296582894c0269e890a6fd05c8f9fc1e1b8), Edition 2027, Rust 1.97.1, Linux x86-64. A release regression has yet to be established.
 
 ## Reproduction
 
