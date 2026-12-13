@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 const json = path => JSON.parse(readFileSync(path))
-const control = json('research/mixed-bundle/evidence.json')
-const rows = json('research/current/evidence.json')
+const control = json(new URL('../mixed-bundle/evidence.json', import.meta.url))
+const rows = json(new URL('evidence.json', import.meta.url))
 const [dir] = process.argv.slice(2)
 const elf = readFileSync(dir + '/receipt.elf')
 assert.equal(elf.length, 28864)
@@ -35,8 +35,8 @@ for (const [index, row] of rows.entries()) {
 }
 console.log('Verified both assurance modes and the current executable across ' + rows.length + ' projections.')
 
-const oldCases = json('research/mixed-bundle/cases.json')
-const newCases = json('research/current/cases.json')
+const oldCases = json(new URL('../mixed-bundle/cases.json', import.meta.url))
+const newCases = json(new URL('cases.json', import.meta.url))
 assert.equal(oldCases.length, 93)
 assert.equal(newCases.length, oldCases.length)
 let changedWitnesses = 0
