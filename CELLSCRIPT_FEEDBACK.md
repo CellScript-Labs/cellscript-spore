@@ -1,5 +1,9 @@
 # CellScript feedback · Spore
 
+## Authoring v16 · Migration evidence
+
+50 paired VM cases retained every exit code. Total group cycles changed by -2.62%. The largest observed stack changed from 5472 to 5472 bytes. See the [pinned comparison and reproduction](research/authoring-v16/README.md). The scheduler now requires instance binding. Preserve the historical compiler pin when replaying earlier evidence.
+
 ## Evidence boundary · High · Open
 
 Run `./scripts/check.sh` on compiler `1f465296`. All 103 paired verdicts agree. The [original JPEG mismatch](https://github.com/CellScript-Labs/cellscript-spore/blob/64c9406006efac9e8a77a9f29bdfc7bd33063e50/docs/transfers.json) and the former tag-only witness count arose in the translation. The current tests include extra malformed witnesses, selected parameters, cluster membership and [signed node receipts](docs/SIGNED_NODE.md). Unrestricted MIME, required extensions, payments, and both bundle modes still need integration work. Record protocol implementation gaps separately from compiler behavior.

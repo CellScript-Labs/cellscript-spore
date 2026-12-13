@@ -1,0 +1,31 @@
+--- a/tests/replay.rs
++++ b/tests/replay.rs
+@@ -46 +46 @@
+-        "stack_bytes": vm.observed_stack_bytes, "touched_bytes": vm.touched_guest_page_bytes,
++        "instructions":vm.instructions.values().sum::<u64>(),"stack_bytes":vm.observed_stack_bytes, "touched_bytes": vm.touched_guest_page_bytes,
+--- a/tests/support/lifecycle.rs
++++ b/tests/support/lifecycle.rs
+@@ -310,0 +311,23 @@
++
++#[test]
++fn authoring_pair() {
++    let load = |name| std::fs::read(std::env::var(name).unwrap()).unwrap();
++    let old = load("OLD_ARTIFACT");
++    let new = load("NEW_ARTIFACT");
++    let controls: Vec<Value> = serde_json::from_slice(&std::fs::read("docs/lifecycle.json").unwrap()).unwrap();
++    let mut rows = vec![];
++    for row in controls {
++        let variant: Variant = serde_json::from_value(row["case"].clone()).unwrap();
++        let burning = row["phase"] == "burn";
++        let accept = row["upstream"]["exit"] == 0;
++        let run = |elf: &[u8]| execute(elf, variant, burning, accept, false);
++        let a = run(&old);
++        let b = run(&new);
++        for key in ["tx_bytes", "exit", "type_args", "data_hash"] {
++            assert_eq!(a[key], b[key], "{variant:?} {key}");
++        }
++        rows.push(json!({"case":variant,"phase":row["phase"],"before":a,"after":b}));
++    }
++    assert_eq!(rows.len(), 50);
++    std::fs::write("target/authoring.json", serde_json::to_string_pretty(&rows).unwrap() + "\n").unwrap();
++}
