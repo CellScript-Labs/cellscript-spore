@@ -1,5 +1,7 @@
 # Spore in CellScript
 
+[Signed replay on 0.40](research/checked-v17/) covers 3 entries and 252 proof records in each admission mode. Both modes passed 30 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
+
 **[0.40 signed deployment](research/current/)** — The signed transfer and burn keep the external Lock. Both modes reject the misplaced entry because slot 1 has conflicting raw and WitnessArgs claims. The node independently reports exit 25.
 
 [Native reimplementation and interoperability](docs/NATIVE.md) · New deployments prioritize equivalent authority, business outcomes and asset flows. Existing clients and Cells retain their protocol-specific requirements.
