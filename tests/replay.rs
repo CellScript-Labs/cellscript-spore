@@ -184,13 +184,13 @@ fn native_report(name: &str, rows: Vec<Value>, count: usize) {
 }
 
 #[test]
-fn shared_predicates_match_the_frozen_module() {
-    let old = include_str!("../src/spore.cell");
-    let new = include_str!("../src/native.cell");
-    for (start, end) in
-        [("private resource Payload", "private fn matches_from"), ("private fn first_char", "private struct ActionSpan")]
-    {
-        let shared = old.split_once(start).unwrap().1.split_once(end).unwrap().0;
-        assert!(new.split_once(start).unwrap().1.starts_with(shared));
+fn native_and_cobuild_select_distinct_entries() {
+    for (artifact, entry, params) in [("native", "apply_spore", 6), ("spore", "verify", 0)] {
+        let path = format!("target/artifacts/{artifact}.elf.meta.json");
+        let meta: Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        let actions = meta["actions"].as_array().unwrap();
+        assert_eq!(actions.len(), 1);
+        assert_eq!(actions[0]["name"], entry);
+        assert_eq!(actions[0]["params"].as_array().unwrap().len(), params);
     }
 }

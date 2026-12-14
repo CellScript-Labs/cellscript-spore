@@ -1,6 +1,6 @@
 {
   "upstream": "9e577ea6b5f2fb9cbf555e9e86effcc037c78039",
-  "compiler": "1f465296582894c0269e890a6fd05c8f9fc1e1b8",
+  "compiler": "3a591203b1dd66e632439035bbca6881fe8bfe58",
   "files": {
     "signed.json": {
       "/cellscript/burned": {
@@ -28,12 +28,12 @@
             "bytes": 245
           }
         ],
-        "sha256": "aae4260081787ff5809bb44aa21715a12de2ccf9b5e30e34324317b5878bf223"
+        "sha256": "b7c9ad0ff28a0cc74167778ae3c906abe25e06e5646994ee30b8f489a397e0f9"
       },
       "/cellscript/deployment": {
-        "input_count": 16,
+        "input_count": 15,
         "setup": true,
-        "sha256": "e7ea02e403289e498edd2d72cd3fc43e3a67bafd50b577ec845f23ae8f10225c"
+        "sha256": "90d08e2188dcc032986659fdcf868c5da2fa2933cf2470a320a68e5c3946e5a3"
       },
       "/cellscript/minted": {
         "input_count": 1,
@@ -60,7 +60,7 @@
             "bytes": 281
           }
         ],
-        "sha256": "ff7285dcaa21601c0cbdcfe8258e318d3b83f0c4784549199359ff22bc430ea8"
+        "sha256": "6a4ad607b79862f7a808cbdd82ee5420b8abd718dab39a9c19701d6df664c846"
       },
       "/cellscript/transferred": {
         "input_count": 1,
@@ -89,7 +89,7 @@
             "bytes": 326
           }
         ],
-        "sha256": "4ed3a2123a1054838eb908369aac56242adf636e0eb7fa8a9aab0e9b09ad52fc"
+        "sha256": "e5c8df7fa176189e963b80c2026a1dae28b49eb909f3ae69bfc013a045754514"
       },
       "/original/burned": {
         "input_count": 1,
@@ -116,12 +116,12 @@
             "bytes": 245
           }
         ],
-        "sha256": "de3629c83e74e003c2facc6de262747634b816ff3d826f867996eebd717487f2"
+        "sha256": "9210370a8098b4779c2c36a925a552e5c8ac2765120262dbb54846fa73e37300"
       },
       "/original/deployment": {
-        "input_count": 31,
+        "input_count": 32,
         "setup": true,
-        "sha256": "9f9e886362ce89e88da4280b50c46dfec78dc92642b3501f427f0bbc9c58b709"
+        "sha256": "20f30f7a3a3ef5c9bea6d53771d6c2a1ca478c90db18cad83d0f58acea3eabf6"
       },
       "/original/minted": {
         "input_count": 1,
@@ -148,7 +148,7 @@
             "bytes": 281
           }
         ],
-        "sha256": "c0df07e4e79b5fe164b109b8446dcd425e3cba8052257ba28e513191d02fc6ba"
+        "sha256": "baafb1aff9881dbeefa5aa50d4fb149d8982770f967fd72620cc2d3c4e5533ae"
       },
       "/original/transferred": {
         "input_count": 1,
@@ -177,7 +177,7 @@
             "bytes": 326
           }
         ],
-        "sha256": "3ebc51b23f085104c23c582ce0d5876bc501977c31968b77c6359060822e6310"
+        "sha256": "5895cf4d7901d7ac6c172853bfa7a0098811e3cbe9aaf0c38aeacb49e9894ef0"
       }
     }
   }

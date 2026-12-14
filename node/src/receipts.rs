@@ -35,7 +35,7 @@ fn replay_signed_lifecycles() -> Result<()> {
     let evidence: Value = serde_json::from_str(include_str!("../../docs/signed.json"))?;
     ensure!(evidence["revision"] == include_str!("../ckb.rev").trim());
     for (name, file, codes) in
-        [("original", "target/upstream.elf", [63, 12, 61, 13, 12]), ("cellscript", "target/artifacts/spore.elf", [5, 5, 5, 5, 38])]
+        [("original", "target/upstream.elf", [63, 12, 61, 13, 12]), ("cellscript", "target/artifacts/spore.elf", [63, 12, 61, 13, 12])]
     {
         let run = &evidence[name];
         let elf = fs::read(root.join(file))?;

@@ -287,6 +287,7 @@ fn paired_creation_and_destruction() {
             let a = execute(&upstream, variant, burning, exit == 0, false);
             assert_eq!(a["exit"], exit);
             let b = execute(&compiled, variant, burning, exit == 0, false);
+            assert_eq!(b["exit"], exit, "{variant:?}");
             for key in ["tx_bytes", "type_args", "data_hash"] {
                 assert_eq!(a[key], b[key]);
             }

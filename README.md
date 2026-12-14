@@ -4,9 +4,9 @@
 
 [Native reimplementation and interoperability](docs/NATIVE.md) · New deployments prioritize equivalent authority, business outcomes and asset flows. Existing clients and Cells retain their protocol-specific requirements.
 
-**Experimental research.** The [native Type](src/native.cell) matches 87 mapped business verdicts. One owner [transferred an original and a native Spore atomically](docs/NATIVE_LIFECYCLE.md) and the recipient spent both. The [development Recipe study](research/mixed-bundle/) reproduces the signed bytes and rejects a conflicting layout.
+**Experimental research.** The [native Type](src/spore.cell) matches 87 mapped business verdicts. One owner [transferred an original and a native Spore atomically](docs/NATIVE_LIFECYCLE.md) and the recipient spent both. The [development Recipe study](research/mixed-bundle/) reproduces the signed bytes and rejects a conflicting layout.
 
-**Original encoding at the public compiler pin.** One Spore Type entry matches 103 paired CKB-VM verdicts for mint, transfer and burn. Both implementations completed a signed lifecycle on a disposable CKB node. Do not use these artifacts to control funds.
+**Original encoding at the public compiler pin.** One Spore Type entry matches 103 paired CKB-VM verdicts and numeric exits for mint, transfer and burn. Both implementations completed a signed lifecycle on a disposable CKB node. Do not use these artifacts to control funds.
 
 | Reference | Identity |
 | --- | --- |
@@ -14,7 +14,7 @@
 | Original authors | Team Spore Protocol, including Code Monad, liyukun and ashuralyk · [Full upstream history](https://github.com/sporeprotocol/spore-contract/commits/9e577ea6b5f2fb9cbf555e9e86effcc037c78039) |
 | Upstream license | MIT, copyright 2023 Team Spore Protocol |
 | New implementation | [MIT](LICENSE) · [Attribution and scope](NOTICE.md) |
-| Compiler | [CellScript `1f465296`](https://github.com/CellScript-Labs/CellScript/commit/1f465296582894c0269e890a6fd05c8f9fc1e1b8), Edition 2027, authoring v14 |
+| Compiler | [CellScript `3a591203`](https://github.com/CellScript-Labs/CellScript/commit/3a591203b1dd66e632439035bbca6881fe8bfe58), Edition 2027, authoring v16 |
 
 ## Maintainer Invitation
 
@@ -27,9 +27,9 @@ We would also be happy to continue supporting the implementation through improve
 Until such an arrangement is established, this repository remains an independent research implementation. It does not imply endorsement by or affiliation with the original protocol team.
 
 
-## 0.40 Failure ABI trial
+## Failure codes in the default build
 
-The mapped Spore Type Script matched **103/103 verdicts and numeric exits** in the original paired corpus. All 58 rejections agreed, up from 1/58 on the historical translation. See the [separate source, signed node trials, costs and replay instructions](research/failure-abi/README.md). The default build and the results below retain the original compiler pin.
+The mapped Spore Type Script matched **103/103 verdicts and numeric exits** in the original paired corpus. All 58 rejections agreed, up from 1/58 on the historical translation. See the [separate source, signed node trials, costs and replay instructions](research/failure-abi/README.md). The default build now checks both exits on every pair. The raw and native entries share one parser and pass a typed source coordinate through their readers.
 
 ## What runs today
 
@@ -51,3 +51,7 @@ rustup toolchain install 1.74.0 --profile minimal --target riscv64imac-unknown-n
 ```
 
 The first script builds the reference and both CellScript profiles, verifies the ELF, metadata, lowering and source map, repeats all pairs, checks six earlier [predicate cases](docs/measurements.json) separately and recovers the signatures in the saved transactions. The second runs the original suite and loads the translated Type into the upstream Spore tests. CI runs both scripts. Use [the node instructions](docs/SIGNED_NODE.md) to repeat the live experiment.
+
+### Historical replays
+
+Use a full clone for the archived studies. Their scripts restore the exact source and tool pins in isolated directories. Run `research/current/replay.sh` for the earlier two-mode admission study. The default programs use [the current pin](compiler.rev) and [the current signed transactions](docs/signed.json).

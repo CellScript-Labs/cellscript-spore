@@ -107,7 +107,7 @@ fn typed(lock: &Value, ty: &Value) -> Value {
     cell
 }
 
-fn run(net: &mut CkbDevnet, genesis: &Value, file: &str, original: bool) -> Result<Value> {
+fn run(net: &mut CkbDevnet, genesis: &Value, file: &str) -> Result<Value> {
     let base = &genesis["transactions"][0];
     let always = always_success_dep(base["hash"].as_str().context("genesis cellbase")?);
     let secp = ckb_hash_hex(&decode_hex(base["outputs_data"][1].as_str().context("secp code")?)?);
@@ -163,10 +163,10 @@ fn run(net: &mut CkbDevnet, genesis: &Value, file: &str, original: bool) -> Resu
         &alice_key,
         "wrong mint output index",
         "Outputs[1].Type",
-        if original { 63 } else { 5 },
+        63,
     )?;
     let digest_error =
-        type_error(mint(&id, &[0; 32])?, &alice_key, "wrong content digest", "Outputs[1].Type", if original { 12 } else { 5 })?;
+        type_error(mint(&id, &[0; 32])?, &alice_key, "wrong content digest", "Outputs[1].Type", 12)?;
     let mut tx = mint(&id, &digest)?;
     let missing_mint = unsigned(&tx, "unsigned mint")?;
     sign(&mut tx, &alice_key)?;
@@ -184,9 +184,9 @@ fn run(net: &mut CkbDevnet, genesis: &Value, file: &str, original: bool) -> Resu
     let mut changed = payload.clone();
     *changed.last_mut().unwrap() ^= 1;
     let mutation =
-        type_error(transfer(&changed, &b)?, &alice_key, "changed content", "Inputs[0].Type", if original { 61 } else { 5 })?;
+        type_error(transfer(&changed, &b)?, &alice_key, "changed content", "Inputs[0].Type", 61)?;
     let recipient_error =
-        type_error(transfer(&payload, &a)?, &alice_key, "wrong recipient", "Inputs[0].Type", if original { 13 } else { 5 })?;
+        type_error(transfer(&payload, &a)?, &alice_key, "wrong recipient", "Inputs[0].Type", 13)?;
     let mut tx = transfer(&payload, &b)?;
     let missing_transfer = unsigned(&tx, "unsigned transfer")?;
     sign(&mut tx, &alice_key)?;
@@ -211,7 +211,7 @@ fn run(net: &mut CkbDevnet, genesis: &Value, file: &str, original: bool) -> Resu
             vec![],
         )
     };
-    let id_error = type_error(burn(&[0; 32])?, &bob_key, "wrong burn identifier", "Inputs[0].Type", if original { 12 } else { 38 })?;
+    let id_error = type_error(burn(&[0; 32])?, &bob_key, "wrong burn identifier", "Inputs[0].Type", 12)?;
     let mut tx = burn(&id)?;
     let missing_burn = unsigned(&tx, "unsigned burn")?;
     sign(&mut tx, &bob_key)?;
@@ -250,8 +250,8 @@ fn main() -> Result<()> {
     if file == "target/mixed-review/receipt.elf" {
         return Ok(());
     }
-    let reference = run(&mut net, &genesis, "target/upstream.elf", true)?;
-    let translated = run(&mut net, &genesis, "target/artifacts/spore.elf", false)?;
+    let reference = run(&mut net, &genesis, "target/upstream.elf")?;
+    let translated = run(&mut net, &genesis, "target/artifacts/spore.elf")?;
     let report = json!({"ckb":version.trim(),"revision":pin,"binary_sha256":sha256_hex(&fs::read(binary)?),
         "genesis":genesis["header"]["hash"],"original":reference,"cellscript":translated});
     fs::write(dir.join("signed.json"), serde_json::to_string_pretty(&report)? + "\n")?;

@@ -6,7 +6,8 @@ use std::fs;
 
 fn main() {
     for (name, entry) in [("native", "apply_spore"), ("main", "verify"), ("spore", "verify")] {
-        let src = format!("src/{name}.cell");
+        let source = if name == "native" { "spore" } else { name };
+        let src = format!("src/{source}.cell");
         let file = Utf8Path::new("target/artifacts").join(format!("{name}.elf"));
         let opts = CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() };
         let program = cellscript::compile_file_with_entry_action(src.as_str(), opts, entry).unwrap_or_else(|e| panic!("{src}: {e:?}"));

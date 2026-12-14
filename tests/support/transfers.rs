@@ -268,6 +268,7 @@ fn paired_plain_transfer() {
         let a = execute(&reference, variation, length, rust_exit == 0, Entry::CoBuild);
         assert_eq!(a["exit"], rust_exit);
         let b = execute(translated, variation, length, rust_exit == 0, Entry::CoBuild);
+        assert_eq!(b["exit"], rust_exit, "{variation:?}");
         assert_eq!(a["tx_bytes"], b["tx_bytes"]);
         if !matches!(
             variation,

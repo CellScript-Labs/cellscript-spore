@@ -169,7 +169,7 @@ fn replay(r: &Value, program: &str) -> Value {
     }
     let negatives = r["negative"].as_array().unwrap();
     assert_eq!(negatives.len(), 13);
-    for (i, (case, expected)) in negatives.iter().zip([5, -2, -31, 5, -31, 13, 5, 5, 8, 25, 61, 5, -31]).enumerate() {
+    for (i, (case, expected)) in negatives.iter().zip([5, -2, -31, 5, -31, 13, 5, 5, 8, 25, 61, 61, -31]).enumerate() {
         let invalid = tx(&case["tx"]);
         let valid = match i {
             0 => &native,

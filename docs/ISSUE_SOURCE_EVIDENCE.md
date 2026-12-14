@@ -49,4 +49,4 @@ public action verify() {
 }
 ```
 
-The [Spore parser](../src/spore.cell) needs separate wrappers for size and three read widths. Keep unproven sources inadmissible. Report the precise read or parameter span, explain the source requirement and show a typed view or concrete source branch. Consider preserving provenance across private calls when each source kind can be verified. Test both input and output sources and retain a negative case for arbitrary integers. This request concerns generic view handling.
+The [Spore parser](../src/spore.cell) now takes SourceView directly for all four reads. Keep unproven sources inadmissible. Report the precise read or parameter span, explain the source requirement and show a typed view or concrete source branch. Consider preserving provenance across private calls when each source kind can be verified. Test both input and output sources and retain a negative case for arbitrary integers. This request concerns generic view handling.

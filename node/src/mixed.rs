@@ -140,7 +140,7 @@ pub(super) fn run(net: &mut CkbDevnet, genesis: &Value, native_file: &str) -> Re
     swapped["witnesses"].as_array_mut().unwrap().swap(1, 2);
     sign(&mut swapped, &alice_key)?;
     reject(net, &mut checks, "raw action in native slot", &swapped, "Inputs[1].Type", &h1, 25)?;
-    for (index, code, exit) in [(0, &h0, 61), (1, &h1, 5)] {
+    for (index, code, exit) in [(0, &h0, 61), (1, &h1, 61)] {
         let mut bad = tx.clone();
         bad["outputs_data"][index] = tx["outputs_data"][1 - index].clone();
         sign(&mut bad, &alice_key)?;

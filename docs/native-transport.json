@@ -2,91 +2,91 @@
   {
     "entry": "BadTag",
     "native": {
-      "code_cell_shannons": 3086100000000,
-      "elf_bytes": 30800,
-      "elf_sha256": "649f2d91ec6ddcb361149246dd2ebb416218c419b653221a2effcf797fa7ed7d",
+      "code_cell_shannons": 2958900000000,
+      "elf_bytes": 29528,
+      "elf_sha256": "536eebe47260baf2aac31f55dc22b47eed610ae4be1742362e2152f684cca0d8",
       "exit": 25,
-      "group_cycles": 11614,
-      "script_hash": "a715e2696cde6a93e23856b393d49aac8205443b03dd9edcd9105c996a337a24",
+      "group_cycles": 11297,
+      "script_hash": "5cb7442032bbbd6b7189968f73bf377e822607b6ab8549f70601fd02aaa6f0a4",
       "stack_bytes": 5376,
       "touched_bytes": 45056,
       "tx_bytes": 914,
-      "witnesses_sha256": "f3ed8596a4c9a4b7e23c448577274297cee1fbe6f3f16346685ddaae1d854000"
+      "witnesses_sha256": "f2cfcaadba53a76bb20956bb54ac64f8074b39a1050fd7a6381d177299892ee8"
     }
   },
   {
     "entry": "Short",
     "native": {
-      "code_cell_shannons": 3086100000000,
-      "elf_bytes": 30800,
-      "elf_sha256": "649f2d91ec6ddcb361149246dd2ebb416218c419b653221a2effcf797fa7ed7d",
+      "code_cell_shannons": 2958900000000,
+      "elf_bytes": 29528,
+      "elf_sha256": "536eebe47260baf2aac31f55dc22b47eed610ae4be1742362e2152f684cca0d8",
       "exit": 25,
-      "group_cycles": 11593,
-      "script_hash": "a715e2696cde6a93e23856b393d49aac8205443b03dd9edcd9105c996a337a24",
+      "group_cycles": 11276,
+      "script_hash": "5cb7442032bbbd6b7189968f73bf377e822607b6ab8549f70601fd02aaa6f0a4",
       "stack_bytes": 5376,
       "touched_bytes": 45056,
       "tx_bytes": 913,
-      "witnesses_sha256": "0f3154adf7d7077c1e9a8ff70007d8ac3ad26e758cd54b2889d594cfb1ac4b44"
+      "witnesses_sha256": "da1bd8e9f8f108207ab1f41c52dc4b99d646603d2b166bc0ac92de8b5c79a9a7"
     }
   },
   {
     "entry": "Trailing",
     "native": {
-      "code_cell_shannons": 3086100000000,
-      "elf_bytes": 30800,
-      "elf_sha256": "649f2d91ec6ddcb361149246dd2ebb416218c419b653221a2effcf797fa7ed7d",
+      "code_cell_shannons": 2958900000000,
+      "elf_bytes": 29528,
+      "elf_sha256": "536eebe47260baf2aac31f55dc22b47eed610ae4be1742362e2152f684cca0d8",
       "exit": 25,
-      "group_cycles": 11697,
-      "script_hash": "a715e2696cde6a93e23856b393d49aac8205443b03dd9edcd9105c996a337a24",
+      "group_cycles": 11380,
+      "script_hash": "5cb7442032bbbd6b7189968f73bf377e822607b6ab8549f70601fd02aaa6f0a4",
       "stack_bytes": 5376,
       "touched_bytes": 45056,
       "tx_bytes": 915,
-      "witnesses_sha256": "fee5e2fcc2d6d1069022ba26cc5d680922b1ca4a28cc03a2a30fdace1b9b5206"
+      "witnesses_sha256": "648f54b6eec89b759a4be2c5af4c8c01991849cf82da74ed266c734df574bfa4"
     }
   },
   {
     "entry": "Reserved",
     "native": {
-      "code_cell_shannons": 3086100000000,
-      "elf_bytes": 30800,
-      "elf_sha256": "649f2d91ec6ddcb361149246dd2ebb416218c419b653221a2effcf797fa7ed7d",
+      "code_cell_shannons": 2958900000000,
+      "elf_bytes": 29528,
+      "elf_sha256": "536eebe47260baf2aac31f55dc22b47eed610ae4be1742362e2152f684cca0d8",
       "exit": 5,
-      "group_cycles": 24768,
-      "script_hash": "a715e2696cde6a93e23856b393d49aac8205443b03dd9edcd9105c996a337a24",
-      "stack_bytes": 14496,
-      "touched_bytes": 53248,
+      "group_cycles": 31879,
+      "script_hash": "5cb7442032bbbd6b7189968f73bf377e822607b6ab8549f70601fd02aaa6f0a4",
+      "stack_bytes": 10400,
+      "touched_bytes": 49152,
       "tx_bytes": 914,
-      "witnesses_sha256": "b9eb4d07d58df0b95cf08f7c74be50f13465e97766c8ba3548f164efd4af6c95"
+      "witnesses_sha256": "683ac5190f09ec61248eb9a63c17c6d400716bfb6e8d4f062d351dcdd7d31e1d"
     }
   },
   {
     "entry": "Unknown",
     "native": {
-      "code_cell_shannons": 3086100000000,
-      "elf_bytes": 30800,
-      "elf_sha256": "649f2d91ec6ddcb361149246dd2ebb416218c419b653221a2effcf797fa7ed7d",
+      "code_cell_shannons": 2958900000000,
+      "elf_bytes": 29528,
+      "elf_sha256": "536eebe47260baf2aac31f55dc22b47eed610ae4be1742362e2152f684cca0d8",
       "exit": 5,
-      "group_cycles": 24788,
-      "script_hash": "a715e2696cde6a93e23856b393d49aac8205443b03dd9edcd9105c996a337a24",
-      "stack_bytes": 14496,
-      "touched_bytes": 53248,
+      "group_cycles": 31899,
+      "script_hash": "5cb7442032bbbd6b7189968f73bf377e822607b6ab8549f70601fd02aaa6f0a4",
+      "stack_bytes": 10400,
+      "touched_bytes": 49152,
       "tx_bytes": 914,
-      "witnesses_sha256": "232caaa7e4cc8733a9e59cf89cbe862dc9746d009d9261b3a595ff20ed16aa66"
+      "witnesses_sha256": "0ab13d865d75427e878fb7e22fd644cc51fb3b13383b301fb3cc21f425730368"
     }
   },
   {
     "entry": "Misplaced",
     "native": {
-      "code_cell_shannons": 3086100000000,
-      "elf_bytes": 30800,
-      "elf_sha256": "649f2d91ec6ddcb361149246dd2ebb416218c419b653221a2effcf797fa7ed7d",
+      "code_cell_shannons": 2958900000000,
+      "elf_bytes": 29528,
+      "elf_sha256": "536eebe47260baf2aac31f55dc22b47eed610ae4be1742362e2152f684cca0d8",
       "exit": 25,
-      "group_cycles": 8678,
-      "script_hash": "a715e2696cde6a93e23856b393d49aac8205443b03dd9edcd9105c996a337a24",
+      "group_cycles": 8361,
+      "script_hash": "5cb7442032bbbd6b7189968f73bf377e822607b6ab8549f70601fd02aaa6f0a4",
       "stack_bytes": 5376,
       "touched_bytes": 45056,
       "tx_bytes": 927,
-      "witnesses_sha256": "f530f6d080424716e95082f0b9d9cab9aaabc43df0b5999da4dd2a4dcbe632a4"
+      "witnesses_sha256": "82946597b3c0da1766ad30f19ac3b19bac523b2d3379cec8171d8e87716eabb7"
     }
   }
 ]

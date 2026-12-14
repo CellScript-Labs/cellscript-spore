@@ -25,7 +25,7 @@ export CARGO_TARGET_DIR="$dir/target"
 git init --quiet
 git apply --unidiff-zero --check "$lab/node.patch"
 git apply --unidiff-zero "$lab/node.patch"
-ln -s "$root/.deps" .deps
+"$root/scripts/study-deps.sh" "$root"
 mkdir -p target/artifacts
 cp "$trial/target/upstream.elf" target/
 cp "$trial/target/artifacts/spore.elf" target/artifacts/

@@ -1,6 +1,6 @@
 # A wallet can transfer both Spore Types atomically
 
-The [native entry](../src/native.cell) targets new issuances. The [signed trial](mixed.json) deploys the pinned Rust binary and this separate Type on a local CKB 0.207.0 chain. Alice mints two distinct 1,000 CKB Cells in separate transactions. A single signature then transfers both to Bob. Bob spends both in one burn and receives one untyped 2,000 CKB Cell. Each token keeps its own Type, identifier and exact content across transfer. No token changes deployment or gets reissued as the other token.
+The [native entry](../src/spore.cell) targets new issuances. The [signed trial](mixed.json) deploys the pinned Rust binary and this separate Type on a local CKB 0.207.0 chain. Alice mints two distinct 1,000 CKB Cells in separate transactions. A single signature then transfers both to Bob. Bob spends both in one burn and receives one untyped 2,000 CKB Cell. Each token keeps its own Type, identifier and exact content across transfer. No token changes deployment or gets reissued as the other token.
 
 ## Where the bytes go
 
@@ -37,20 +37,16 @@ The same fixture builder creates a reference transaction and an independently en
 
 Sixteen fixtures concern only the old message parser, including duplicate actions, field order, union tags, seals, unrelated actions and scanning across witnesses. They remain in the [103-case comparison](TRANSFERS.md). Six [native controls](native-transport.json) reject a changed marker, a short or overlong payload, a nonzero reserved digest, an unknown operation and the wrong slot. Neither set enters the 87. The full protocol, paid transfers, arbitrary MIME parameters and extensions remain outside this result.
 
-| Selected Type metric | Rust | CellScript with original encoding | Native | Native development build |
-| --- | ---: | ---: | ---: | ---: |
-| ELF bytes | 75,744 | 36,312 | 30,800 | 29,008 |
-| Minimum code Cell capacity in CKB | 75,805 | 36,373 | 30,861 | 29,069 |
-| Sum of 87 group cycles | 7,369,088 | 4,394,440 | 2,992,487 | 2,948,318 |
-| Plain mint cycles | 103,641 | 60,601 | 38,772 | 38,329 |
-| 300-byte transfer cycles | 102,010 | 75,317 | 35,575 | 35,132 |
-| 4,096-byte transfer cycles | 178,559 | 154,271 | 114,529 | 114,086 |
-| Plain burn cycles | 73,647 | 45,129 | 24,634 | 24,191 |
-| Maximum observed stack bytes | 2,560 | 10,752 | 14,496 | 14,528 |
-| Maximum touched guest page bytes | 3,166,208 | 53,248 | 53,248 | 49,152 |
-| Sum of packed transaction bytes | 82,562 | 82,562 | 73,631 | 73,631 |
+| Selected Type metric | Rust | Co-Build | Native |
+| --- | ---: | ---: | ---: |
+| ELF bytes | 75,744 | 33,448 | 29,528 |
+| Minimum code Cell CKB | 75,805 | 33,509 | 29,589 |
+| Sum of 87 group cycles | 7,369,088 | 4,502,249 | 3,141,949 |
+| Peak stack bytes | 2,560 | 5,680 | 10,640 |
+| Peak touched bytes | 3,166,208 | 49,152 | 49,152 |
+| Sum of packed transaction bytes | 82,562 | 82,562 | 73,631 |
 
-The first three columns use the [original upstream revision](../upstream.rev) and [public compiler](../compiler.rev). The fourth uses the [development compiler](../research/mixed-bundle/compiler.rev) and the same native source. All comparisons select the same 87 cases. The code capacity model adds 61 occupied bytes to each ELF. The selected group runs under ckb-testtool with helper Locks. Touched guest pages and observed stack displacement are separate metrics. Sums weight every fixture once, including early rejections. The 342-line native module replaces the 431-line compatibility module for new issuances. Removing wire scans and hashing Scripts changes the workload. Only the two native columns isolate a compiler build comparison.
+The [compiler pin](../compiler.rev) applies to both translated programs. Each uses the same parser and selects a different public action.
 
 ## Signed verification
 
@@ -58,10 +54,10 @@ The [group replay](mixed-groups.json) reconstructs the deployment from the two E
 
 | Committed step | Wallet cycles | Original Type | Native Type | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Original mint | 1,726,789 | 106,797 | — | 1,833,586 |
-| Native mint | 1,714,910 | — | 38,808 | 1,753,718 |
-| Joint transfer | 1,752,227 | 97,035 | 29,682 | 1,878,944 |
-| Joint burn | 1,732,750 | 78,162 | 24,625 | 1,835,537 |
+| Original mint | 1,715,417 | 106,797 | — | 1,822,214 |
+| Native mint | 1,728,624 | — | 40,139 | 1,768,763 |
+| Joint transfer | 1,727,755 | 97,035 | 27,865 | 1,852,655 |
+| Joint burn | 1,720,128 | 78,162 | 22,795 | 1,821,085 |
 
 Thirteen negative dry runs retain their full transactions. They cover the mint digest, absent signature, stale signatures after either message changes, both re-signed recipient errors, target, sender, absent original action, swapped slots, content changes on either side and Alice attempting to spend Bob's assets. The [offline tests](../tests/support/mixed.rs) require the same failing group, code hash and exit. [Signature recovery](../node/src/receipts.rs) covers the successful public transactions and the negative controls.
 

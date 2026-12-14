@@ -1,7 +1,7 @@
 module spore::permanent_fields;
 
 // Transfer branch after decoding SporeData. Compare each byte, including optional fields.
-action verify() {
+pub action verify() {
     let before = source::group_input(0);
     let after = source::group_output(0);
     require ckb::cell_count(before) == 1;

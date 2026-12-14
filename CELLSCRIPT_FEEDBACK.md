@@ -1,5 +1,11 @@
 # CellScript feedback · Spore
 
+## Default entries on 0.40 · 2026-12-14
+
+[Both actions](src/spore.cell) use SourceView throughout data, MIME and multipart parsing. The boolean source wrappers and duplicate native parser are gone. The Co-Build action matches all 103 upstream verdicts, numeric exits and transaction sizes, including 58 rejections. The native request has its own wire format and covers 87 mapped business outcomes. The [live checks](docs/SIGNED_NODE.md) require the same five Type errors in both implementations.
+
+Compared with the previous public build, the Co-Build ELF went from 36,312 to 33,448 bytes. Total selected group cycles went from 5,186,358 to 5,404,603. The maximum observed stack changed from 10,752 to 5,680 bytes. See [the phase totals](docs/TRANSFERS.md). Earlier experiments below use their own compiler pins.
+
 ## Authoring v16 · Migration evidence
 
 50 paired VM cases retained every exit code. Total group cycles changed by -2.62%. The largest observed stack changed from 5472 to 5472 bytes. See the [pinned comparison and reproduction](research/authoring-v16/README.md). The scheduler now requires instance binding. Preserve the historical compiler pin when replaying earlier evidence.
@@ -36,7 +42,7 @@ See the [unfiled issue candidate and minimal reproducer](https://github.com/Cell
 
 The failure remains reproducible on this repository's compiler pin. Local compiler change `af72b53ec` separates the CLI from the native library and adds a standalone VM feature check. A separate Rust consumer with default features disabled compiled with `vm-runner` alone and could reference the compiled ProtocolBundle checker. The native feature matrix and the host build of the WASM feature passed. Recheck at a published revision before retiring the compatibility entry.
 
-## Exit compatibility inventory · Medium · Open
+## Historical exit inventory · All 103 checked on 0.40
 
 Run `./scripts/check.sh` on `1f465296` and inspect the [transfer](docs/transfers.json) and [mint and burn](docs/lifecycle.json) records. The [single entry](src/spore.cell) matches all 103 verdicts. Numeric results differ on 57 of 58 rejections. `ClusterInvalid` returns 5 in both programs. Coinciding numbers alone cannot establish a shared business error. For example, `DuplicateInput` returns 68 upstream and 5 here. Use the verified failing location for SDK diagnostics. See the [earlier cross-project issue candidate](https://github.com/CellScript-Labs/cellscript-nervina-dex/blob/2b8dfef792685256ae507d7c6b1dfc1036c25c5c/docs/ISSUE_EXIT_DIAGNOSTICS.md).
 
@@ -118,7 +124,7 @@ The [SDK signing evidence](https://github.com/CellScript-Labs/CellScript/blob/1f
 
 The [shared issue candidate](https://github.com/CellScript-Labs/cellscript-cobuild/blob/0575c0b5878ed6d2aad435c703999e1086f2e93c/docs/ISSUE_RAW_WITNESSES.md) proposes explicit encoding and byte ownership before signing. Keep the current checks on standard tables and require every unassigned byte to stay fixed. Do not infer a protocol from a decoding failure.
 
-## 0.40 · Failure identities and propagation · High · Pilot verified, integration open
+## 0.40 · Failure identities and propagation · High · Integrated for the paired corpus
 
 [Failure ABI #143](https://github.com/CellScript-Labs/CellScript/issues/143) tracks the common compiler work. Reproduce with [the archived trial](research/failure-abi/README.md) and `./research/failure-abi/replay.sh "$CELLSCRIPT_CHECKOUT" --candidate`. Compare `1f465296`, unannotated `72c1bc7fa` and mapped `9cd120e58`. The mapped Spore Type Script matched **103/103 verdicts and numeric exits** in the original paired corpus. All 58 rejections agreed, up from 1/58 on the historical translation.
 
@@ -141,7 +147,7 @@ The default guard collapsed errors for content mutation, recipient mismatch and 
 
 The first Spore action with projected zero checks also failed strict mode. The accepted implementation reads full Lock hashes and compares Hash values directly. Investigate how the projected field retains a materialized source across IR, codegen and ProofPlan. Require executable zero and nonzero cases plus independent checking before accepting a broader projection. The strict failure alone does not show that the emitted comparison executes correctly.
 
-**Medium for artifact reproducibility · Open.** In an isolated copy of the public project, append the `apply_spore` action to `src/spore.cell`. Use ScriptHash for the two Lock fields, projected zero checks as above and direct equality with `before.lock_hash` and `after.lock_hash`. Compile the existing `verify` selection. In this experiment it changed from 36,312 bytes and 84 records to 35,792 bytes and 89 records, SHA-256 `16fd1493f7cf12eda66733134dff5eca394ed9dc70035de3d06c2d10bfca568b`. The source of the selected action was unchanged. This is a whole-module identity sensitivity observation. The isolated [native module](src/native.cell) preserves all original fixtures and the original ELF. Keep exact hash gates. Assess whether selection should isolate unrelated actions more tightly.
+**Medium for artifact reproducibility · Open.** In an isolated copy of the public project, append the `apply_spore` action to `src/spore.cell`. Use ScriptHash for the two Lock fields, projected zero checks as above and direct equality with `before.lock_hash` and `after.lock_hash`. Compile the existing `verify` selection. In this experiment it changed from 36,312 bytes and 84 records to 35,792 bytes and 89 records, SHA-256 `16fd1493f7cf12eda66733134dff5eca394ed9dc70035de3d06c2d10bfca568b`. The source of the selected action was unchanged. This is a whole-module identity sensitivity observation. The isolated [native module](https://github.com/CellScript-Labs/cellscript-spore/blob/bce8c9f0cef2b464ddf0bf84df3955bf9c323cc4/src/native.cell) preserves all original fixtures and the original ELF. Keep exact hash gates. Assess whether selection should isolate unrelated actions more tightly.
 
 **Medium for stack cost · Open.** [Reproduce the development comparison](research/mixed-bundle/). Against public `1f465296`, the same native module saves 1,792 ELF bytes and 44,169 cycles across 87 cases. The 12 lifecycle rows at zero-based indices 17–22 and 24–29 grow from 14,496 to 14,528 observed stack bytes. A plain mint instead drops to 14,368. Track maxima as well as the common path. A small fixed request still shares an outer witness with other fields. Any buffer optimization must preserve the whole accepted layout and size bounds.
 
