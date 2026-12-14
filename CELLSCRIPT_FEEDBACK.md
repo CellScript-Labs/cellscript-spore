@@ -172,3 +172,15 @@ Type by a further 16 bytes and retains the original rejection codes.
 The joint transfer and burn now have both compiled-source and independent
 bundle checks on these exact signatures. The SDK comparison covers the
 native participant. A caller still needs to review all external groups.
+
+## Checked Type prefixes and Co-Build projections · P2 · #149, #150
+
+A Spore ID can carry trailing arguments. A cluster ID must consume the entire
+field. At the [control revision](research/checked-bytes-v17/source.rev)
+this distinction still required the serialized Script header size in four
+places. Co-Build also widened 32-bit offsets to compare them to the witness
+extent. A direct projection followed by widening could introduce a redundant
+checked conversion. The [candidate](research/checked-bytes-v17/) moves the
+Script boundary into the shared module and uses the fixed prefix layouts
+with directly widened projections. The original error identities, suffix
+cases, complete transaction bytes and per-path costs await paired replay.

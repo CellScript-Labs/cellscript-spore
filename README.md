@@ -1,5 +1,7 @@
 # Spore in CellScript
 
+[Checked Spore byte access](research/checked-bytes-v17/) adds typed Co-Build prefixes and exact versus prefix Type argument checks. Execution is pending.
+
 [Signed replay on 0.40](research/checked-v17/) covers 3 entries and 252 proof records in each admission mode. Both modes passed 30 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
 
 **[0.40 signed deployment](research/current/)** — The signed transfer and burn keep the external Lock. Both modes reject the misplaced entry because slot 1 has conflicting raw and WitnessArgs claims. The node independently reports exit 25.
