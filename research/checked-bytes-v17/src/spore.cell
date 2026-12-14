@@ -1,7 +1,5 @@
 module spore::token;
 
-use cellscript::checked_bytes::{present_type_args_prefix32, script_args_exact};
-
 error SporeError {
     IndexOutOfBound = 1,
     InvalidClusterData = 5,
@@ -28,6 +26,8 @@ error SporeError {
     InvalidParamValue = 84,
     MutantIDNotValid = 85,
 }
+
+use cellscript::checked_bytes::{present_type_args_prefix32, script_args_exact};
 
 // Views carry source locations. All data below is read as raw Molecule bytes.
 resource Payload has store { size: u32, }
@@ -472,8 +472,7 @@ pub action verify() {
         require witness::u32_le(message, selected + 8) == 16 else SporeError::InvalidCoBuildWitnessLayout;
         require witness::u32_le(message, selected + 12) == 48 else SporeError::InvalidCoBuildWitnessLayout;
         require witness::u32_le(message, selected + 16) == 52 + to_len else SporeError::InvalidCoBuildWitnessLayout;
-        let expected = Hash::from_bytes(witness::bytes32(message, selected + 20));
-        let action_id = expected.0;
+        let action_id = witness::bytes32(message, selected + 20);
         require present_type_args_prefix32(source::group_output_view(0), action_id) else SporeError::SporeActionFieldMismatch;
         require witness::u32_le(message, selected + 52) == 0 else SporeError::InvalidCoBuildWitnessLayout;
         require matches_to(position, selected + 56, after, to_len) else SporeError::SporeActionAddressesMismatch;

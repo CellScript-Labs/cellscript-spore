@@ -1,0 +1,152 @@
+{
+  "lifecycle": {
+    "count": 50,
+    "before": {
+      "cycles": 2286823,
+      "instructions": 659519,
+      "ecalls": 1226,
+      "stack": 5680,
+      "elf": 33088
+    },
+    "after": {
+      "cycles": 2273019,
+      "instructions": 652954,
+      "ecalls": 1226,
+      "stack": 5616,
+      "elf": 33032
+    },
+    "increases": {
+      "instructions": [
+        5,
+        6,
+        7,
+        11,
+        12,
+        15,
+        16,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        28,
+        30,
+        32,
+        33,
+        37,
+        38,
+        39,
+        40,
+        44,
+        45,
+        49
+      ]
+    }
+  },
+  "transfers": {
+    "count": 53,
+    "before": {
+      "cycles": 3057111,
+      "instructions": 980638,
+      "ecalls": 1205,
+      "stack": 5440,
+      "elf": 33088
+    },
+    "after": {
+      "cycles": 3056688,
+      "instructions": 980812,
+      "ecalls": 1205,
+      "stack": 5376,
+      "elf": 33032
+    },
+    "increases": {
+      "instructions": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        10,
+        11,
+        12,
+        20,
+        21,
+        22,
+        23,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        37,
+        38,
+        39,
+        40,
+        44,
+        46,
+        47,
+        48,
+        49,
+        51
+      ]
+    }
+  },
+  "native-lifecycle": {
+    "count": 50,
+    "before": {
+      "cycles": 1795422,
+      "instructions": 466131,
+      "ecalls": 1131,
+      "stack": 10640,
+      "elf": 29152
+    },
+    "after": {
+      "cycles": 1795422,
+      "instructions": 466131,
+      "ecalls": 1131,
+      "stack": 10640,
+      "elf": 29152
+    },
+    "increases": {}
+  },
+  "native-transfers": {
+    "count": 37,
+    "before": {
+      "cycles": 1211867,
+      "instructions": 310179,
+      "ecalls": 630,
+      "stack": 10400,
+      "elf": 29152
+    },
+    "after": {
+      "cycles": 1211867,
+      "instructions": 310179,
+      "ecalls": 630,
+      "stack": 10400,
+      "elf": 29152
+    },
+    "increases": {}
+  },
+  "native-transport": {
+    "count": 6,
+    "before": {
+      "cycles": 104222,
+      "instructions": 19749,
+      "ecalls": 42,
+      "stack": 10400,
+      "elf": 29152
+    },
+    "after": {
+      "cycles": 104222,
+      "instructions": 19749,
+      "ecalls": 42,
+      "stack": 10400,
+      "elf": 29152
+    },
+    "increases": {}
+  }
+}
