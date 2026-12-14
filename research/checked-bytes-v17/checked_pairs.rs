@@ -58,11 +58,11 @@ fn checked_byte_pairs() {
             let new = run(&after);
             let reference = (!native).then(|| run(&upstream));
             for candidate in std::iter::once(&new).chain(reference.iter()) {
-                for key in ["packed", "script_hash", "witnesses_sha256", "type_args", "data_hash"] {
+                for key in ["packed", "inputs", "script_hash", "witnesses_sha256", "type_args", "data_hash"] {
                     assert_eq!(candidate[key], old[key], "{kind}/{i}: {key}");
                 }
             }
-            assert!(old["packed"].is_string() && old["witnesses_sha256"].is_string());
+            assert!(old["packed"].is_string() && old["inputs"].is_array() && old["witnesses_sha256"].is_string());
             observations.push(json!({
                 "kind":kind, "index":i, "case":row.get("case").or(row.get("variation")).or(row.get("entry")),
                 "phase":row["phase"], "upstream":reference, "before":old, "after":new,

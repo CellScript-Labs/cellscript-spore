@@ -1,7 +1,7 @@
 # Checked Spore byte access on 0.40
 
 **Pending execution.** The [candidate](src/spore.cell) uses the
-[checked byte library](src/checked.cell) pinned to [bc5872ff](https://github.com/CellScript-Labs/CellScript/commit/bc5872ff1c5dd8e38277d5f9d765ca81c4c0e989).
+[checked byte library](src/checked.cell) pinned to [ecdb980f](https://github.com/CellScript-Labs/CellScript/commit/ecdb980f6aa275bb1df6ba03a6d614eec483c67f).
 The [previous deployment](../checked-v17/) retains its original evidence.
 Neither its ELF hash nor its signed receipts establish this candidate.
 
@@ -37,7 +37,7 @@ both SDKs and compares Failure ABI identities and effect summaries. The
 archived [host](source.rev) uses its own locked Rust dependencies.
 
 The VM comparison has 50 mint and burn cases and 53 transfers in the
-original format. It requires identical packed transaction bytes and
+original format. It requires identical packed transactions, resolved inputs and
 numeric exits for upstream, the old reader and the candidate. A separate
 comparison uses 87 native business cases and six transport rejections.
 The observer checks the loaded ELF SHA-256 on every run.
@@ -50,6 +50,6 @@ the existing harness. It excludes the synthetic identity.
 
 The driver writes admission, paired transaction and cost records under
 `target/checked-bytes.*`. The cost comparison reports each increase by
-case index, including rejected paths. Any increase in cycles, instructions,
+case index, including rejected paths. Any increase in cycles, instructions, ECALLs,
 peak stack, touched bytes, ELF size or deployment capacity fails that
 comparison. Fresh signed node runs remain a separate step.

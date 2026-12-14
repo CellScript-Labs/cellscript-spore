@@ -21,10 +21,12 @@ for (const [kind, count] of Object.entries({
   for (const [index, row] of rows.entries()) {
     assert.equal(row.index, index)
     assert.equal(row.before.packed, row.after.packed)
+    assert.deepEqual(row.before.inputs, row.after.inputs)
     assert.equal(row.before.exit, row.after.exit)
     if (native) assert.equal(row.upstream, null)
     else {
       assert.equal(row.upstream.packed, row.after.packed)
+      assert.deepEqual(row.upstream.inputs, row.after.inputs)
       assert.equal(row.upstream.exit, row.after.exit)
     }
     for (const side of ['before', 'after']) {
@@ -32,7 +34,7 @@ for (const [kind, count] of Object.entries({
       assert.equal(entries.length, 2)
       for (const item of entries) assert.equal(row[side].elf_sha256, item.elf)
     }
-    for (const key of ['group_cycles', 'instructions', 'stack_bytes', 'touched_bytes', 'elf_bytes', 'code_cell_shannons']) {
+    for (const key of ['group_cycles', 'instructions', 'ecalls', 'stack_bytes', 'touched_bytes', 'elf_bytes', 'code_cell_shannons']) {
       assert.ok(Number.isSafeInteger(row.before[key]) && Number.isSafeInteger(row.after[key]))
       if (row.after[key] > row.before[key]) (increases[key] ??= []).push(index)
     }
@@ -40,6 +42,7 @@ for (const [kind, count] of Object.entries({
   const cost = side => ({
     cycles: rows.reduce((s, row) => s + row[side].group_cycles, 0),
     instructions: rows.reduce((s, row) => s + row[side].instructions, 0),
+    ecalls: rows.reduce((s, row) => s + row[side].ecalls, 0),
     stack: Math.max(...rows.map(row => row[side].stack_bytes)),
     elf: rows[0][side].elf_bytes
   })

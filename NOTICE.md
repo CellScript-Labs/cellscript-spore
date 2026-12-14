@@ -13,5 +13,5 @@ The disposable node harness adapts [the Nervina DEX runner](https://github.com/C
 The mixed transaction helpers adapt the [Co-Build admission study](https://github.com/CellScript-Labs/cellscript-cobuild/tree/b6193d6cbd96a90a421d0d40a0239efa633f5a27/research/mixed-bundle) and [Nervina DEX ledger](https://github.com/CellScript-Labs/cellscript-nervina-dex/blob/27482e2da393f1a4e153cf0286fce3740d60b0e8/tests/support/native_ledger.rs) under the same MIT license, copyright 2026 CellScript Grand Translation Programme contributors.
 
 The [checked byte comparison](research/checked-bytes-v17/) includes the
-[CellScript checked byte library](https://github.com/CellScript-Labs/CellScript/blob/bc5872ff1c5dd8e38277d5f9d765ca81c4c0e989/examples/checked-bytes/checked.cell)
+[CellScript checked byte library](https://github.com/CellScript-Labs/CellScript/blob/ecdb980f6aa275bb1df6ba03a6d614eec483c67f/examples/checked-bytes/checked.cell)
 under the [CellScript MIT notice](licenses/CellScript-MIT).
