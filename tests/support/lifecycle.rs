@@ -55,7 +55,7 @@ enum Variant {
     BurnCluster,
 }
 
-fn execute(elf: &[u8], variant: Variant, burning: bool, expected: bool, native: bool) -> Value {
+fn execute(elf: &[u8], variant: Variant, burning: bool, expected: bool, native: bool, translated: bool) -> Value {
     use Variant::*;
     let mut ctx = Context::new_with_deterministic_rng();
     let aux = ctx.deploy_cell(ALWAYS_SUCCESS.clone());
@@ -138,7 +138,8 @@ fn execute(elf: &[u8], variant: Variant, burning: bool, expected: bool, native: 
     let mut builder = TransactionBuilder::default().input(input);
     if cluster {
         let mut dependency = |program: &str, authority: &packed::Script, args: u8, body: Vec<u8>| {
-            let binary = std::fs::read(format!(".deps/spore/build/release/{program}")).unwrap();
+            let path = if translated { format!("target/artifacts/{program}.elf") } else { format!(".deps/spore/build/release/{program}") };
+            let binary = std::fs::read(path).unwrap();
             let script = packed::Script::new_builder()
                 .code_hash(packed::CellOutput::calc_data_hash(&Bytes::from(binary)))
                 .hash_type(ckb_testtool::ckb_types::core::ScriptHashType::Data1)
@@ -284,14 +285,14 @@ fn paired_creation_and_destruction() {
     for (burning, cases) in [(false, creation), (true, destruction)] {
         for &(variant, exit) in cases {
             eprintln!("{variant:?}");
-            let a = execute(&upstream, variant, burning, exit == 0, false);
+            let a = execute(&upstream, variant, burning, exit == 0, false, false);
             assert_eq!(a["exit"], exit);
-            let b = execute(&compiled, variant, burning, exit == 0, false);
+            let b = execute(&compiled, variant, burning, exit == 0, false, true);
             assert_eq!(b["exit"], exit, "{variant:?}");
             for key in ["tx_bytes", "type_args", "data_hash"] {
                 assert_eq!(a[key], b[key]);
             }
-            let c = execute(&native, variant, burning, exit == 0, true);
+            let c = execute(&native, variant, burning, exit == 0, true, true);
             for key in ["type_args", "data_hash"] {
                 assert_eq!(a[key], c[key]);
             }
@@ -307,5 +308,5 @@ fn paired_creation_and_destruction() {
 
 pub(super) fn rerun(elf: &[u8], row: &Value) -> Value {
     let variant = serde_json::from_value(row["case"].clone()).unwrap();
-    execute(elf, variant, row["phase"] == "burn", row["upstream"]["exit"] == 0, true)
+    execute(elf, variant, row["phase"] == "burn", row["upstream"]["exit"] == 0, true, true)
 }

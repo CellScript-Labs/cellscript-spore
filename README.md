@@ -1,6 +1,6 @@
 # Spore in CellScript
 
-The default Authoring v17 build uses typed Co-Build prefixes and carries witness coordinates through helpers. [Cluster, Cluster Proxy and Cluster Agent](docs/CLUSTERS.md) add 46 paired CKB-VM cases. All 46 numeric exits and transaction lengths match the pinned implementations.
+The default Authoring v17 build uses typed Co-Build prefixes and carries witness coordinates through helpers. [Cluster, Cluster Proxy and Cluster Agent](docs/CLUSTERS.md) add 46 paired CKB-VM cases. All 46 numeric exits and transaction lengths match the pinned implementations. [Lua registration, payments and execution](docs/EXTENSIONS.md) add 45 exact exit pairs. Both deployments pass all 49 active upstream tests.
 
 ## Earlier experiments
 
@@ -41,7 +41,7 @@ The mapped Spore Type Script matched **103/103 verdicts and numeric exits** in t
 
 [Witness handling and review](docs/WITNESS.md) · [Recorded layouts](docs/witness.json)
 
-The [Spore Type](src/spore.cell) derives the mint ID from the first input and output position, validates the Co-Build action, preserves the entire Cell data during transfer and checks the immortal flag on burn. It supports selected MIME parameters and Cluster authorization paths. The owner's Lock signs the transaction. The [three cluster entries](docs/CLUSTERS.md) include paid Agent creation. Dependency identities remain those of the pinned deployment. Lua execution and unrestricted MIME handling remain open. Changing the ELF changes the Script identity.
+The [Spore Type](token/src/main.cell) derives the mint ID from the first input and output position, validates the Co-Build action on the ordinary path, preserves the entire Cell data during transfer and checks the immortal flag on burn. It supports selected MIME parameters and Cluster authorization paths. The owner's Lock signs the transaction. The [three cluster entries](docs/CLUSTERS.md) include paid Agent creation. The translated entries bind their own dependency identities. Extension execution uses the pinned Lua runtime. General MIME coverage remains open. Changing the ELF changes the Script identity.
 
 [Results and limits](docs/EQUIVALENCE.md) · [103 paired cases](docs/TRANSFERS.md) · [Signed node receipts](docs/SIGNED_NODE.md) · [Feedback](CELLSCRIPT_FEEDBACK.md) · [Handover](docs/HANDOVER.md)
 

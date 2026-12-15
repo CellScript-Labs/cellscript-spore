@@ -15,3 +15,5 @@ The mixed transaction helpers adapt the [Co-Build admission study](https://githu
 The [checked byte comparison](research/checked-bytes-v17/) includes the
 [CellScript checked byte library](https://github.com/CellScript-Labs/CellScript/blob/ecdb980f6aa275bb1df6ba03a6d614eec483c67f/examples/checked-bytes/checked.cell)
 under the [CellScript MIT notice](licenses/CellScript-MIT).
+
+The [registration evaluator](scripts/lua.sh) adapts the upstream MIT-licensed dynamic loader, instance handling and Lua error conversion in a temporary source archive. The pinned libckblua.so and upstream extension program stay external. The [upstream comparison](scripts/upstream.sh) changes the test deployment of those programs in an isolated archive.

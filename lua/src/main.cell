@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: MIT
+module registration::lua;
+
+error LuaError {
+    ModifyExtensionPermanentField = 15,
+    InvalidExtensionOperation = 18,
+    InvalidExtensionID = 19,
+    InvalidExtensionArg = 20,
+    FailedToLoadLuaLib = 24,
+    ConflictCreation = 67,
+    MultipleSpend = 68,
+}
+
+use spore::token::{valid_id, code_position, same_extension, extension_width};
+// Registration and ownership of an extension. Only initial evaluation
+// needs the Lua runtime. The program bytes are immutable after creation.
+pub action extension() {
+    let outputs = ckb::cell_count(source::group_output(0));
+    require outputs <= 1 else LuaError::ConflictCreation;
+    let inputs = ckb::cell_count(source::group_input(0));
+    require inputs <= 1 else LuaError::MultipleSpend;
+    require outputs == 1 else LuaError::InvalidExtensionOperation;
+    if inputs == 0 {
+        require valid_id() else LuaError::InvalidExtensionID;
+        require extension_width() else LuaError::InvalidExtensionArg;
+        let index = code_position(Hash::from_bytes(b"\xfc\x53\x3b\xe3\x2e\x12\xfd\xc7\x8f\x12\xc2\x9d\x79\x4b\x0c\xfc\x5c\x9a\xac\xc4\x7d\xbd\x81\x12\x17\x6f\x12\xe2\x0a\x8a\x8c\xa6"));
+        require index < ckb::cell_count(source::cell_dep(0)) else LuaError::FailedToLoadLuaLib;
+        ckb::trusted_exec_cell_dep_no_args(index, Hash::from_bytes(b"\xfc\x53\x3b\xe3\x2e\x12\xfd\xc7\x8f\x12\xc2\x9d\x79\x4b\x0c\xfc\x5c\x9a\xac\xc4\x7d\xbd\x81\x12\x17\x6f\x12\xe2\x0a\x8a\x8c\xa6"));
+        require false;
+    } else {
+        require same_extension() else LuaError::ModifyExtensionPermanentField;
+    }
+}

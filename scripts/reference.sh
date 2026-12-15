@@ -17,3 +17,4 @@ done
 sha256sum -c "$root/scripts/upstream.sha256"
 mkdir -p "$root/target"
 cp build/release/spore "$root/target/upstream.elf"
+"$root/scripts/lua.sh"

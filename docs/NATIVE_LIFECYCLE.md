@@ -7,9 +7,9 @@ The [native entry](../src/spore.cell) targets new issuances. The [signed trial](
 | Transaction | Witness 0 | Witness 1 | Witness 2 |
 | --- | --- | --- | --- |
 | Rust mint | Wallet signature, 85 B | Original seal-first message, 281 B | Absent |
-| Native mint | Wallet signature and native input_type in one WitnessArgs, 261 B | Absent | Absent |
-| Joint transfer | Wallet signature, 85 B | Native input_type in WitnessArgs, 192 B | Original seal-first message, 326 B |
-| Joint burn | Wallet signature, 85 B | Native input_type in WitnessArgs, 192 B | Original seal-first message, 245 B |
+| Native mint | 1,722,022 | — | 38,265 | 1,760,287 |
+| Joint transfer | 1,756,261 | 97,035 | 27,087 | 1,880,383 |
+| Joint burn | 1,749,176 | 78,162 | 22,636 | 1,849,974 |
 
 The native Type resolves its first group input to absolute index 1 in both joint transactions. Only a group with no inputs uses the first group output. For the native mint, the output and the funding input share index 0. The standard Lock permits a separate input_type field there. Its signer preserves that field and signs all witnesses in this one-owner group plus the extra message. This signing helper assumes that every input belongs to one standard Lock group.
 
@@ -29,21 +29,21 @@ The generated SDK encodes `apply_spore`. [Rust](../src/wire.rs) assembles the sa
 | 108–139 | Output Lock Script hash, zero at burn |
 | 140–171 | Hash of the full minted data, zero otherwise |
 
-The native protocol compares complete Script hashes under the CKB hash collision-resistance assumption. Wallets retain the exact Scripts to display the authorization and destination. The old action embeds serialized Scripts. Mint still hashes the first packed CellInput and the absolute output index as a little-endian u64. Transfer compares every data byte including compatible extension columns. Burn checks the immortal flag. Both paths use the same selected MIME, Cluster and Agent predicates. A [source check](../tests/replay.rs) compares the shared predicates against the frozen module to catch drift.
+The native protocol compares complete Script hashes under the CKB hash collision-resistance assumption. Wallets retain the exact Scripts to display the authorization and destination. The old action embeds serialized Scripts. Mint still hashes the first packed CellInput and the absolute output index as a little-endian u64. Transfer compares every data byte including compatible extension columns. Burn checks the immortal flag. Both paths use the same selected MIME, Cluster and Agent predicates. Both entries call the same [source module](../src/spore.cell). The native request rejects extension delegation.
 
 ## Paired execution
 
-The same fixture builder creates a reference transaction and an independently encoded native request. The test checks the original exit and the transaction and Type verdicts on each side. The [50 lifecycle cases](native-lifecycle.json) include 19 accepts. The [37 transfers](native-transfers.json) include 18 accepts. All 87 paired verdicts match. One of the 50 rejections has the same numeric exit. The [separate Failure ABI trial](../research/failure-abi/) retains the old error compatibility measurements.
+The same fixture builder creates a reference transaction and an independently encoded native request. The test checks the original exit and the transaction and Type verdicts on each side. The [50 lifecycle cases](native-lifecycle.json) include 19 accepts. The [37 transfers](native-transfers.json) include 18 accepts. All 87 paired verdicts match. Of 50 rejections, 34 have the same numeric exit. The other 16 retain a different native failure identity. The [separate Failure ABI trial](../research/failure-abi/) retains the old error compatibility measurements.
 
 Sixteen fixtures concern only the old message parser, including duplicate actions, field order, union tags, seals, unrelated actions and scanning across witnesses. They remain in the [103-case comparison](TRANSFERS.md). Six [native controls](native-transport.json) reject a changed marker, a short or overlong payload, a nonzero reserved digest, an unknown operation and the wrong slot. Neither set enters the 87. The full protocol, paid transfers, arbitrary MIME parameters and extensions remain outside this result.
 
 | Selected Type metric | Rust | Co-Build | Native |
 | --- | ---: | ---: | ---: |
-| ELF bytes | 75,744 | 33,448 | 29,528 |
-| Minimum code Cell CKB | 75,805 | 33,509 | 29,589 |
-| Sum of 87 group cycles | 7,369,088 | 4,502,249 | 3,141,949 |
-| Peak stack bytes | 2,560 | 5,680 | 10,640 |
-| Peak touched bytes | 3,166,208 | 49,152 | 49,152 |
+| ELF bytes | 75,744 | 38,088 | 31,376 |
+| Minimum code Cell CKB | 75,805 | 38,149 | 31,437 |
+| Sum of 87 group cycles | 7,369,088 | 4,661,853 | 3,082,890 |
+| Peak stack bytes | 2,560 | 5,328 | 10,640 |
+| Peak touched bytes | 3,166,208 | 53,248 | 49,152 |
 | Sum of packed transaction bytes | 82,562 | 82,562 | 73,631 |
 
 The [compiler pin](../compiler.rev) applies to both translated programs. Each uses the same parser and selects a different public action.
@@ -54,10 +54,10 @@ The [group replay](mixed-groups.json) reconstructs the deployment from the two E
 
 | Committed step | Wallet cycles | Original Type | Native Type | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Original mint | 1,715,417 | 106,797 | — | 1,822,214 |
-| Native mint | 1,728,624 | — | 40,139 | 1,768,763 |
-| Joint transfer | 1,727,755 | 97,035 | 27,865 | 1,852,655 |
-| Joint burn | 1,720,128 | 78,162 | 22,795 | 1,821,085 |
+| Original mint | 1,708,877 | 106,797 | — | 1,815,674 |
+| Native mint | 1,722,022 | — | 38,265 | 1,760,287 |
+| Joint transfer | 1,756,261 | 97,035 | 27,087 | 1,880,383 |
+| Joint burn | 1,749,176 | 78,162 | 22,636 | 1,849,974 |
 
 Thirteen negative dry runs retain their full transactions. They cover the mint digest, absent signature, stale signatures after either message changes, both re-signed recipient errors, target, sender, absent original action, swapped slots, content changes on either side and Alice attempting to spend Bob's assets. The [offline tests](../tests/support/mixed.rs) require the same failing group, code hash and exit. [Signature recovery](../node/src/receipts.rs) covers the successful public transactions and the negative controls.
 

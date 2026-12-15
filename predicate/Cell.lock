@@ -1,0 +1,16 @@
+version = 5
+schema = "cellscript-lock-v0.30-single-package-coordinate-v1"
+resolver_model = "single-package-coordinate-v1"
+
+[package]
+edition = "2027"
+name = "predicate"
+version = "0.1.0"
+source_hash = "325a92944fe6813e323c1c00e676f610ff3bbc1fa8c96a0844ca41719c099efc"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[root]
+manifest_digest = "sha256:9b5f1b122112cfc4f14731278b463a877a10a14d0834aad46cb966db1c06189b"
+
+[dependencies]

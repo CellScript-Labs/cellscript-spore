@@ -1,6 +1,6 @@
 # Paired Spore Type execution
 
-The [Co-Build entry](../src/spore.cell) selects mint for 0 inputs and 1 output, transfer for 1 and 1, and burn for 1 and 0 in the executing Type group. It checks the Spore ID against the first 32 argument bytes, permits a suffix, and compares serialized owner Scripts with the corresponding action addresses. The owner Lock separately authorizes spending.
+The [Co-Build entry](../token/src/main.cell) selects mint for 0 inputs and 1 output, transfer for 1 and 1, and burn for 1 and 0 in the executing Type group. It checks the Spore ID against the first 32 argument bytes, permits a suffix, and compares serialized owner Scripts with the corresponding action addresses. The owner Lock separately authorizes spending.
 
 - **Mint** hashes the packed 44-byte first input, including raw since, and the absolute output index as eight little-endian bytes. It checks nonempty content and the output data hash. The shifted-output, nonzero-since and wrong-outpoint tests distinguish these fields.
 - **Transfer** compares every data byte. Tests include a changed final byte at 4,096 content bytes, a changed cluster ID and changed compatible extension columns.
@@ -13,7 +13,7 @@ Spore [9e577ea6](https://github.com/sporeprotocol/spore-contract/tree/9e577ea6b5
 
 The reader validates the complete layout before counting a message. Tests cover malformed tagged witnesses before and after a valid message, truncated headers, an invalid final Action, unrelated Actions, and a nonempty seal. A second well-formed message still counts even when it has zero matching Actions. There must be one message and one Action for this Script hash.
 
-The [reference MIME parser](https://github.com/sporeprotocol/spore-contract/blob/9e577ea6b5f2fb9cbf555e9e86effcc037c78039/lib/utils/src/mime.rs) accepts broader strings than the translated ASCII tokens. Tests cover selected whitespace, quoted and unquoted parameters, JPEG, PNG, JSON, audio and compound types. Multipart mint uses the first boundary parameter and searches the serialized content Bytes field, including its length. Quotes remain part of the boundary. The direct search may cost more than the upstream KMP search on long or repetitive input. Leading whitespace on multipart mint, general UTF-8, relaxed subtype parsing, mutant extensions and associated payments are outside the supported subset.
+The [reference MIME parser](https://github.com/sporeprotocol/spore-contract/blob/9e577ea6b5f2fb9cbf555e9e86effcc037c78039/lib/utils/src/mime.rs) accepts broader strings than the translated ASCII tokens. Tests cover selected whitespace, quoted and unquoted parameters, JPEG, PNG, JSON, audio and compound types. Multipart mint uses the first boundary parameter and searches the serialized content Bytes field, including its length. Quotes remain part of the boundary. The direct search may cost more than the upstream KMP search on long or repetitive input. Leading whitespace on multipart mint, general UTF-8 and relaxed subtype parsing remain outside the supported subset. [Extension execution and payments](EXTENSIONS.md) use a separate 45-pair corpus.
 
 ## Reproduction
 
@@ -21,23 +21,23 @@ Run `./scripts/check.sh`. The [reference builder](../scripts/reference.sh) uses 
 
 The [transfer harness](../tests/support/transfers.rs) and [lifecycle harness](../tests/support/lifecycle.rs) use the [same VM and memory definitions](EQUIVALENCE.md) as the first predicate. Each checks both numeric exits, compares verdicts and transaction sizes, and freezes both records. The matching Action must name the executing Script hash, so dependencies, selectors and affected witness hashes differ. Always-success Locks isolate Type execution. The [signed test](SIGNED_NODE.md) adds separate ownership checks.
 
-Run `./scripts/upstream.sh` for an independent integration check. The original release directory supplies all five contracts. The upstream loader then reads a debug directory containing the same four dependencies and only the translated Spore ELF. The upstream Rust test sources and lockfile are unchanged. The baseline has 49 passes and one ignored mainnet test. With the replacement, all 28 Spore tests pass, including multi-mint, multipart and Cluster or Agent authorization. Twelve tests expect success and 16 expect a panic. Use the differential harness to check specific rejected paths. On hosts where OpenSSL 4 is the default, point `OPENSSL_DIR` at an OpenSSL 3 installation for the pinned host dependencies.
+Run `./scripts/upstream.sh` for an independent integration check. The original release directory supplies all five contracts. The debug directory contains the five translated entries, a registration evaluator and the pinned execution runtime. Only the two Lua fixtures change dependency selection in the scratch archive. Both runs pass 49 tests and ignore one mainnet test. The differential harness checks specific rejected paths. On hosts where OpenSSL 4 is the default, point `OPENSSL_DIR` at an OpenSSL 3 installation for the pinned host dependencies.
 
 ## Results
 
 | Phase | Accept / reject | Rust accept cycles | CellScript accept cycles | Rust reject cycles | CellScript reject cycles |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [Mint](lifecycle.json) | 14 / 23 | 1,705,382 | 1,071,214 | 1,776,035 | 910,770 |
-| [Transfer](transfers.json) | 26 / 27 | 2,771,319 | 2,149,759 | 1,755,636 | 854,485 |
-| [Burn](lifecycle.json) | 5 / 8 | 374,061 | 243,730 | 401,851 | 174,645 |
-| All | 45 / 58 | 4,850,762 | 3,464,703 | 3,933,522 | 1,939,900 |
+| [Mint](lifecycle.json) | 14 / 23 | 1,705,382 | 1,052,729 | 1,776,035 | 918,420 |
+| [Transfer](transfers.json) | 26 / 27 | 2,771,319 | 2,296,057 | 1,755,636 | 923,634 |
+| [Burn](lifecycle.json) | 5 / 8 | 374,061 | 254,513 | 401,851 | 191,084 |
+| All | 45 / 58 | 4,850,762 | 3,603,299 | 3,933,522 | 2,033,138 |
 
 | Program | ELF bytes | Code Cell CKB | Peak stack bytes | Peak touched bytes |
 | --- | ---: | ---: | ---: | ---: |
 | Rust | 75,744 | 75,805 | 2,560 | 3,166,208 |
-| CellScript | 33,448 | 33,509 | 5,680 | 49,152 |
+| CellScript | 38,088 | 38,149 | 5,328 | 53,248 |
 
-All 103 verdicts, transaction sizes and numeric exits match. The [test](../tests/failure_abi_evidence.rs) checks these rows against the original failure study, where 57 rejections changed codes. The [shared source](../src/spore.cell) selects a group output for mint and a group input for transfer or burn. The MIME and multipart readers carry that coordinate through nested calls. The two public actions are compiled separately.
+All 103 verdicts, transaction sizes and numeric exits match. The [test](../tests/failure_abi_evidence.rs) checks these rows against the original failure study, where 57 rejections changed codes. The [shared source](../src/spore.cell) selects a group output for mint and a group input for transfer or burn. The MIME and multipart readers carry that coordinate through nested calls. Each public entry compiles separately.
 
 Cycles are sums for the selected Type group. Peaks apply to these fixtures. Full MIME support, extensions and arbitrary combinations of failures remain outside this corpus.
 

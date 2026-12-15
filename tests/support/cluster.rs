@@ -3,11 +3,12 @@ use super::*;
 use ckb_testtool::ckb_types::core::ScriptHashType;
 use wire::{address, bytes, envelope, table, word};
 
-fn code_hash(name: &str) -> packed::Byte32 {
-    packed::CellOutput::calc_data_hash(&Bytes::from(std::fs::read(format!(".deps/spore/build/release/{name}")).unwrap()))
+fn code_hash(name: &str, translated: bool) -> packed::Byte32 {
+    let file = if translated { format!("target/artifacts/{name}.elf") } else { format!(".deps/spore/build/release/{name}") };
+    packed::CellOutput::calc_data_hash(&Bytes::from(std::fs::read(file).unwrap()))
 }
 
-fn execute(elf: &[u8], kind: usize, change: &str, exit: i8) -> Value {
+fn execute(elf: &[u8], kind: usize, change: &str, exit: i8, translated: bool) -> Value {
     let mut ctx = Context::new_with_deterministic_rng();
     let aux = ctx.deploy_cell(ALWAYS_SUCCESS.clone());
     let code = ctx.deploy_cell(Bytes::copy_from_slice(elf));
@@ -72,7 +73,7 @@ fn execute(elf: &[u8], kind: usize, change: &str, exit: i8) -> Value {
         };
         let dep_type = packed::Script::new_builder()
             .hash_type(ScriptHashType::Data1)
-            .code_hash(code_hash(name))
+            .code_hash(code_hash(name, translated))
             .args(Bytes::from(dep_args).pack())
             .build();
         if kind == 8 {
@@ -210,9 +211,9 @@ fn authority() {
         eprintln!("case {tag}: {name} upstream");
         let rust = std::fs::read(format!(".deps/spore/build/release/{program}")).unwrap();
         let elf = std::fs::read(format!("target/artifacts/{program}.elf")).unwrap();
-        let a = execute(&rust, tag, name, exit);
+        let a = execute(&rust, tag, name, exit, false);
         eprintln!("case {tag}: {name} translated");
-        let b = execute(&elf, tag, name, exit);
+        let b = execute(&elf, tag, name, exit, true);
         assert_eq!(a["tx_bytes"], b["tx_bytes"]);
         rows.push(json!({"program":program,"tag":tag,"case":name,"upstream":a,"cellscript":b}));
     }

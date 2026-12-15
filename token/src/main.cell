@@ -1,0 +1,40 @@
+// SPDX-License-Identifier: MIT
+module token::extension;
+
+use spore::token::{prepare_spore, check_cobuild, mutant_index, spore_position, extension_binding, digit, required_code};
+
+pub action verify() {
+    let first = prepare_spore();
+    if first == 0 {
+        check_cobuild();
+    } else {
+        // Only Cells issued by the translated registration Type are eligible.
+        let binding = extension_binding();
+        let minting = ckb::cell_count(source::group_input(0)) == 0;
+        let burning = ckb::cell_count(source::group_output(0)) == 0;
+        let mut dep: u64 = 0;
+        let mut operation: u64 = 48;
+        let mut count: u64 = 3;
+        let mut before: u64 = 0;
+        let mut after: u64 = 0;
+        if minting {
+            dep = mutant_index(source::group_output_view(0), first, true, binding);
+            before = digit(spore_position(false));
+        } else {
+            dep = mutant_index(source::group_input_view(0), first, false, binding);
+            before = digit(spore_position(true));
+            if burning { operation = 50; }
+            else {
+                operation = 49;
+                count = 4;
+                after = digit(spore_position(false));
+            }
+        }
+        let program = required_code(Hash::from_bytes(b"\x5d\x23\x9b\xb5\x64\x09\xa0\xd9\xe8\xc7\x6b\xe9\x76\x4d\xd9\x1c\x21\x9d\xa9\xd2\xa0\xda\x44\x3c\xb9\x55\x72\x9a\x2d\x27\xd5\x34"));
+        // EXEC replaces the current process. Upstream evaluates the first
+        // extension only and never resumes to read the Co-Build message.
+        ckb::trusted_exec_cell_dep_u8_args(program, Hash::from_bytes(b"\x5d\x23\x9b\xb5\x64\x09\xa0\xd9\xe8\xc7\x6b\xe9\x76\x4d\xd9\x1c\x21\x9d\xa9\xd2\xa0\xda\x44\x3c\xb9\x55\x72\x9a\x2d\x27\xd5\x34"),
+            count, operation, digit(dep), before, after);
+        require false;
+    }
+}

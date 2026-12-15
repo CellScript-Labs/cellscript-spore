@@ -128,7 +128,7 @@ fn fixture(elf: &[u8], c: Case) -> Value {
 #[test]
 fn selected_predicate_in_ckb_vm() {
     let program = cellscript::compile_file_with_entry_action(
-        "src/main.cell",
+        "predicate/src/main.cell",
         cellscript::CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() },
         "verify",
     )
@@ -197,3 +197,6 @@ fn native_and_cobuild_select_distinct_entries() {
 
 #[path = "support/cluster.rs"]
 mod cluster;
+
+#[path = "support/extensions.rs"]
+mod extensions;

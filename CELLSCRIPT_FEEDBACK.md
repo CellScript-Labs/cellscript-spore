@@ -1,6 +1,10 @@
 # CellScript feedback · Spore
 
-## Default entries on 0.40 · 2026-12-14
+## Linked deployments on 0.40
+
+The [Lua comparison](docs/EXTENSIONS.md) uses explicit verifier manifests, SourceView coordinates and independent checks. Keep parent and EXEC generation measurements separate. For these 45 paths the initial stack falls to 5,264 bytes but Lua still uses 303,712 bytes. Shared dependency identities link registration, Cluster, Proxy, Agent and Spore.
+
+## Earlier default entries on 0.40 · 2026-12-14
 
 [Both actions](src/spore.cell) use SourceView throughout data, MIME and multipart parsing. The boolean source wrappers and duplicate native parser are gone. The Co-Build action matches all 103 upstream verdicts, numeric exits and transaction sizes, including 58 rejections. The native request has its own wire format and covers 87 mapped business outcomes. The [live checks](docs/SIGNED_NODE.md) require the same five Type errors in both implementations.
 

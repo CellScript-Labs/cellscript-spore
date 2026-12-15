@@ -28,12 +28,12 @@
             "bytes": 245
           }
         ],
-        "sha256": "97d23cdc3ad1c39976a6c395ff7f4163bb45bf303d4e559a843f453f32fc9f2f"
+        "sha256": "0fbb035b02dfb35b72ab8b763cf4aad7df372c33c9eef21437ae4bb841433ef5"
       },
       "/cellscript/deployment": {
-        "input_count": 15,
+        "input_count": 17,
         "setup": true,
-        "sha256": "90d08e2188dcc032986659fdcf868c5da2fa2933cf2470a320a68e5c3946e5a3"
+        "sha256": "7b4b4ae7ef7d413b5429d9fe78528236241920b084944fc13206e1123899c927"
       },
       "/cellscript/minted": {
         "input_count": 1,
@@ -60,7 +60,7 @@
             "bytes": 281
           }
         ],
-        "sha256": "924e3116483a86ae580b383cc312d9789c13ac0aab86ec42dc16fc1f7ec5dfb3"
+        "sha256": "d1c613180f9b18d007379107b6c1bff01403abcb36571b9520b301773ea121b3"
       },
       "/cellscript/transferred": {
         "input_count": 1,
@@ -89,7 +89,7 @@
             "bytes": 326
           }
         ],
-        "sha256": "96d94a25b10fbad7634a5566af72fe824c8ff48b82a891212dac5edab01b85c5"
+        "sha256": "8015799dc2afd5809eaf7f250bfdba10bd4fd76ad33a1533096e82e0ae587d11"
       },
       "/original/burned": {
         "input_count": 1,
@@ -116,7 +116,7 @@
             "bytes": 245
           }
         ],
-        "sha256": "9f74bd04155d125fe5587747f2ff409de339f67d2e88bfe4854b144c568e006e"
+        "sha256": "aeab3b63f053f2d142d8358ec5cf87ca72363cb19e1c48eb2eb7aa3e48fa145f"
       },
       "/original/deployment": {
         "input_count": 32,
@@ -148,7 +148,7 @@
             "bytes": 281
           }
         ],
-        "sha256": "d3db67325d349085c9af8ed97fefe126fa38ce2da4e70122c6f017e3ea16e3f1"
+        "sha256": "430b1b696edef66e4c22e2275e25b860199dd112a8baf0c692f3abe01ec7bfc9"
       },
       "/original/transferred": {
         "input_count": 1,
@@ -177,7 +177,7 @@
             "bytes": 326
           }
         ],
-        "sha256": "c3ffed3a1595ffa2f338b9b095cad612264c8325db5ea7b68533c08e571cedc7"
+        "sha256": "93436ab56c9a01b1f12e8e6b054fe4ec3ed161eb25a15afec6f1907dbeff3550"
       }
     }
   }

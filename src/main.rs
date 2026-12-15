@@ -12,12 +12,17 @@ fn main() {
         ("cluster", "cluster"),
         ("cluster_proxy", "cluster_proxy"),
         ("cluster_agent", "cluster_agent"),
+        ("extension", "extension"),
     ] {
-        let source = if name == "main" { "main" } else { "spore" };
-        let src = format!("src/{source}.cell");
+        let src = match name {
+            "spore" => "token/src/main.cell",
+            "extension" => "lua/src/main.cell",
+            "main" => "predicate/src/main.cell",
+            _ => "src/spore.cell",
+        };
         let file = Utf8Path::new("target/artifacts").join(format!("{name}.elf"));
         let opts = CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() };
-        let program = cellscript::compile_file_with_entry_action(src.as_str(), opts, entry).unwrap_or_else(|e| panic!("{src}: {e:?}"));
+        let program = cellscript::compile_file_with_entry_action(src, opts, entry).unwrap_or_else(|e| panic!("{src}: {e:?}"));
         program.validate().unwrap();
         if matches!(name, "spore" | "native") {
             let record = program.verified_lowering_record.as_ref().unwrap();

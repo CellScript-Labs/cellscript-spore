@@ -1,0 +1,28 @@
+version = 5
+schema = "cellscript-lock-v0.30-single-package-coordinate-v1"
+resolver_model = "single-package-coordinate-v1"
+
+[package]
+edition = "2027"
+name = "token"
+version = "0.1.0"
+source_hash = "3c067121fc6125e7b362262a13f7ab2a29b10919cde7e76b6b707a0adc269f47"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[root]
+manifest_digest = "sha256:e04daf9e5a858fec484d0eb8362d2978b3bfa30a1946490471b5097e81153ce0"
+
+[root.dependencies]
+spore = "spore@0.1.0|path:..|compiler=3d302e33332e302d616c7068612e32|env=default|features=default"
+
+[dependencies."spore@0.1.0|path:..|compiler=3d302e33332e302d616c7068612e32|env=default|features=default"]
+name = "spore"
+version = "0.1.0"
+source_hash = "a7a2274e3d4e9465709a328f685374bbf2845b9d39239dd624d2d90004ce7a98"
+manifest_digest = "sha256:f308197b58d95d9942fb0538ced6a285a5e9acdc21e4f7fb7c30ee884a52cd07"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[dependencies."spore@0.1.0|path:..|compiler=3d302e33332e302d616c7068612e32|env=default|features=default".source.Path]
+path = ".."

@@ -1,0 +1,26 @@
+[package]
+name = "token"
+version = "0.1.0"
+edition = "2027"
+cellscript_version = "=0.33.0-alpha.2"
+entry = "src/main.cell"
+
+[dependencies]
+spore = { path = ".." }
+
+[build]
+target = "riscv64-elf"
+target_profile = "ckb"
+
+[[deploy.ckb.trusted_external_verifiers]]
+schema = "cellscript-trusted-external-verifier-v1"
+name = "run-lua"
+scope = "action:verify"
+operation = "exec"
+adapter = "u8-args-v1"
+code_hash = "5d239bb56409a0d9e8c76be9764dd91c219da9d2a0da443cb955729a2d27d534"
+hash_type = "data"
+source_identity = "sporeprotocol/spore-contract 9e577ea6b5f2fb9cbf555e9e86effcc037c78039 contracts/spore_extension_lua"
+applicability = "Invoke the pinned Lua extension on mint, transfer and burn using the upstream single-byte coordinate ABI"
+trust_basis = "Rebuild the original executable with scripts/reference.sh and compare its hash and libckblua"
+guarantees = ["Load the selected extension and execute its Lua code in the requested mode"]

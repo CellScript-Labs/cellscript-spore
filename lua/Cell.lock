@@ -1,0 +1,28 @@
+version = 5
+schema = "cellscript-lock-v0.30-single-package-coordinate-v1"
+resolver_model = "single-package-coordinate-v1"
+
+[package]
+edition = "2027"
+name = "registration"
+version = "0.1.0"
+source_hash = "d75389c67e3382ef336b6cb8fe4d8336ce7efbe930da625e14e7f82e675bb0f6"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[root]
+manifest_digest = "sha256:d949e4c70754beb2c20a9f77e1fa36c3a4ab377f951d7e667e8448e96f01afa1"
+
+[root.dependencies]
+spore = "spore@0.1.0|path:..|compiler=3d302e33332e302d616c7068612e32|env=default|features=default"
+
+[dependencies."spore@0.1.0|path:..|compiler=3d302e33332e302d616c7068612e32|env=default|features=default"]
+name = "spore"
+version = "0.1.0"
+source_hash = "a7a2274e3d4e9465709a328f685374bbf2845b9d39239dd624d2d90004ce7a98"
+manifest_digest = "sha256:f308197b58d95d9942fb0538ced6a285a5e9acdc21e4f7fb7c30ee884a52cd07"
+compiler_requirement = "=0.33.0-alpha.2"
+resolver_compiler_version = "0.33.0-alpha.2"
+
+[dependencies."spore@0.1.0|path:..|compiler=3d302e33332e302d616c7068612e32|env=default|features=default".source.Path]
+path = ".."

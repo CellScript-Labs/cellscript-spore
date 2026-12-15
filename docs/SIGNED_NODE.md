@@ -19,9 +19,9 @@ Each signed transaction has one input. Witness 0 contains a 65-byte recoverable 
 
 | Committed step | Original dry-run cycles | CellScript dry-run cycles |
 | --- | ---: | ---: |
-| Mint | 1,844,777 | 1,802,424 |
-| Transfer | 1,831,304 | 1,795,917 |
-| Burn | 1,794,834 | 1,778,027 |
+| Mint | 1,825,404 | 1,809,437 |
+| Transfer | 1,828,358 | 1,790,158 |
+| Burn | 1,811,137 | 1,781,232 |
 
 These are whole-transaction observations for one run, including different signatures and identifiers. Use the [group measurements](TRANSFERS.md) for controlled comparisons.
 
