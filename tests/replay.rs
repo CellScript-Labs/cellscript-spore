@@ -194,3 +194,6 @@ fn native_and_cobuild_select_distinct_entries() {
         assert_eq!(actions[0]["params"].as_array().unwrap().len(), params);
     }
 }
+
+#[path = "support/cluster.rs"]
+mod cluster;

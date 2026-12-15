@@ -1,6 +1,6 @@
 {
   "upstream": "9e577ea6b5f2fb9cbf555e9e86effcc037c78039",
-  "compiler": "3a591203b1dd66e632439035bbca6881fe8bfe58",
+  "compiler": "ff66ab053e07440c522b0b68929be8cb2570d69d",
   "files": {
     "signed.json": {
       "/cellscript/burned": {
@@ -28,7 +28,7 @@
             "bytes": 245
           }
         ],
-        "sha256": "b7c9ad0ff28a0cc74167778ae3c906abe25e06e5646994ee30b8f489a397e0f9"
+        "sha256": "97d23cdc3ad1c39976a6c395ff7f4163bb45bf303d4e559a843f453f32fc9f2f"
       },
       "/cellscript/deployment": {
         "input_count": 15,
@@ -60,7 +60,7 @@
             "bytes": 281
           }
         ],
-        "sha256": "6a4ad607b79862f7a808cbdd82ee5420b8abd718dab39a9c19701d6df664c846"
+        "sha256": "924e3116483a86ae580b383cc312d9789c13ac0aab86ec42dc16fc1f7ec5dfb3"
       },
       "/cellscript/transferred": {
         "input_count": 1,
@@ -89,7 +89,7 @@
             "bytes": 326
           }
         ],
-        "sha256": "e5c8df7fa176189e963b80c2026a1dae28b49eb909f3ae69bfc013a045754514"
+        "sha256": "96d94a25b10fbad7634a5566af72fe824c8ff48b82a891212dac5edab01b85c5"
       },
       "/original/burned": {
         "input_count": 1,
@@ -116,7 +116,7 @@
             "bytes": 245
           }
         ],
-        "sha256": "9210370a8098b4779c2c36a925a552e5c8ac2765120262dbb54846fa73e37300"
+        "sha256": "9f74bd04155d125fe5587747f2ff409de339f67d2e88bfe4854b144c568e006e"
       },
       "/original/deployment": {
         "input_count": 32,
@@ -148,7 +148,7 @@
             "bytes": 281
           }
         ],
-        "sha256": "baafb1aff9881dbeefa5aa50d4fb149d8982770f967fd72620cc2d3c4e5533ae"
+        "sha256": "d3db67325d349085c9af8ed97fefe126fa38ce2da4e70122c6f017e3ea16e3f1"
       },
       "/original/transferred": {
         "input_count": 1,
@@ -177,7 +177,7 @@
             "bytes": 326
           }
         ],
-        "sha256": "5895cf4d7901d7ac6c172853bfa7a0098811e3cbe9aaf0c38aeacb49e9894ef0"
+        "sha256": "c3ffed3a1595ffa2f338b9b095cad612264c8325db5ea7b68533c08e571cedc7"
       }
     }
   }

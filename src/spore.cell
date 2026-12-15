@@ -6,10 +6,29 @@ error SporeError {
     ClusterCellNotInDep = 6,
     ClusterOwnershipVerifyFailed = 7,
     InvalidCoBuildWitnessLayout = 8,
+    InvalidCoBuildMessage = 9,
     SporeActionDuplicated = 10,
     SporeActionMismatch = 11,
     SporeActionFieldMismatch = 12,
     SporeActionAddressesMismatch = 13,
+    InvalidProxyOperation = 30,
+    ImmutableProxyFieldModification = 31,
+    InvalidProxyID = 32,
+    InvalidProxyArgs = 33,
+    InvalidAgentOperation = 40,
+    ImmutableAgentFieldModification = 41,
+    InvalidAgentArgs = 42,
+    ProxyCellNotInDep = 43,
+    PaymentNotEnough = 44,
+    PaymentMethodNotSupport = 45,
+    RefCellNotClusterProxy = 46,
+    ConflictAgentCells = 47,
+    InvalidClusterOperation = 50,
+    ModifyClusterPermanentField = 51,
+    EmptyName = 52,
+    InvalidClusterID = 53,
+    MutantNotInDeps = 54,
+    InvalidSlice = -1,
     ModifySporePermanentField = 61,
     InvalidSporeData = 62,
     InvalidSporeID = 63,
@@ -26,6 +45,8 @@ error SporeError {
     InvalidParamValue = 84,
     MutantIDNotValid = 85,
 }
+
+use cellscript::checked_bytes::{present_type_args_prefix32, script_args_exact, type_arg_byte};
 
 // Views carry source locations. All data below is read as raw Molecule bytes.
 resource Payload has store { size: u32, }
@@ -77,22 +98,8 @@ struct IdPreimage has copy, drop, store, fixed, serializable, non_linear {
     output_index: u64,
 }
 
-// The ID is the first 32 bytes of the Type args. A suffix belongs to the protocol.
-// Only call after the Type is known to be present.
-const SCRIPT_HEADER: u64 = 53;
-const ID_BYTES: u64 = 32;
-
-fn matches_id(cell: SourceView, expected: [u8; ID_BYTES]) -> bool {
-    let total = ckb::cell_type_size(cell);
-    if total < SCRIPT_HEADER + ID_BYTES { return false; }
-    if total == SCRIPT_HEADER + ID_BYTES {
-        return Hash::from_bytes(ckb::cell_type_args32(cell)) == Hash::from_bytes(expected);
-    }
-    for j in 0..ID_BYTES {
-        if ckb::cell_type_u8(cell, SCRIPT_HEADER + j) != expected[j] as u64 { return false; }
-    }
-    return true;
-}
+// A Spore ID permits a suffix. Cluster and agent IDs require an exact extent.
+const ID_BYTES: u64 = encoded_size::<Hash>();
 
 fn valid_id() -> bool {
     let first = ckb::input::<Payload>(0);
@@ -109,7 +116,7 @@ fn valid_id() -> bool {
                     output_index: i,
                 };
                 let expected = ckb::hash_data_packed(preimage);
-                return matches_id(source::output_view(i), expected.0);
+                return present_type_args_prefix32(source::output_view(i), expected.0);
             }
         }
     }
@@ -279,7 +286,7 @@ fn cluster_authorized(id: Hash) -> bool {
     let mut agent = deps;
     for i in 0..deps {
         let dep = source::cell_dep(i);
-        if ckb::cell_has_type(dep) && ckb::cell_type_size(dep) == SCRIPT_HEADER + ID_BYTES {
+        if ckb::cell_has_type(dep) && script_args_exact(ckb::cell_type_size(dep), ID_BYTES) {
             if Hash::from_bytes(ckb::cell_type_args32(dep)) == id {
                 let code = ckb::cell_type_code_hash(dep);
                 if cluster == deps && cluster_code(code) { cluster = i; }
@@ -300,7 +307,7 @@ fn cluster_authorized(id: Hash) -> bool {
     for i in 0..inputs {
         let item = source::input(i);
         if ckb::cell_lock_hash(item) == owner { owner_in = true; }
-        if ckb::cell_has_type(item) && ckb::cell_type_size(item) == SCRIPT_HEADER + ID_BYTES {
+        if ckb::cell_has_type(item) && script_args_exact(ckb::cell_type_size(item), ID_BYTES) {
             if Hash::from_bytes(ckb::cell_type_args32(item)) == id {
                 let code = ckb::cell_type_code_hash(item);
                 if cluster_code(code) { cluster_in = true; }
@@ -312,7 +319,7 @@ fn cluster_authorized(id: Hash) -> bool {
     for i in 0..outputs {
         let item = source::output(i);
         if owner_in && ckb::cell_lock_hash(item) == owner { return true; }
-        if ckb::cell_has_type(item) && ckb::cell_type_size(item) == SCRIPT_HEADER + ID_BYTES {
+        if ckb::cell_has_type(item) && script_args_exact(ckb::cell_type_size(item), ID_BYTES) {
             if Hash::from_bytes(ckb::cell_type_args32(item)) == id {
                 let code = ckb::cell_type_code_hash(item);
                 if cluster_in && cluster_code(code) { return true; }
@@ -370,17 +377,49 @@ fn valid_data(data: SourceView, minting: bool, burning: bool) -> bool {
 
 struct ActionSpan { valid: bool, start: u64, stop: u64, }
 
+// Fixed prefixes of the original Molecule encoding. Offsets in the
+// SighashAll table are relative to the byte after the union tag.
+struct SighashAllPrefix has fixed, serializable {
+    tag: u32,
+    table_bytes: u32,
+    seal_start: u32,
+    message_start: u32,
+    seal_bytes: u32,
+}
+
+struct ActionOffsets has fixed, serializable {
+    total: u32,
+    info: u32,
+    script: u32,
+    data: u32,
+}
+
+struct ActionPrefix has fixed, serializable {
+    offsets: ActionOffsets,
+    info_hash: Hash,
+    script_hash: Hash,
+    payload_bytes: u32,
+}
+
+const WORD: u64 = encoded_size::<u32>();
+const SEAL_PAYLOAD: u64 = encoded_size::<SighashAllPrefix>();
+const ACTION_INFO: u64 = encoded_size::<ActionOffsets>();
+const ACTION_SCRIPT: u64 = ACTION_INFO + ID_BYTES;
+const ACTION_DATA: u64 = ACTION_SCRIPT + ID_BYTES;
+const ACTION_PAYLOAD: u64 = encoded_size::<ActionPrefix>();
+
 // Count a SighashAll only after validating its entire seal-first layout.
 // A valid message without a unique match still counts towards cardinality.
-fn locate(position: u64) -> ActionSpan {
+fn locate(message: SourceView) -> ActionSpan {
     let invalid = new ActionSpan { valid: false, start: 0, stop: 0, };
     let absent = new ActionSpan { valid: true, start: 0, stop: 0, };
-    let message = source::input(position);
     let n = witness::size(message);
-    if n < 32 || witness::u32_le(message, 0) != 0xff000001 { return invalid; }
-    if witness::u32_le(message, 4) != n - 4 || witness::u32_le(message, 8) != 12 { return invalid; }
-    let offset = witness::u32_le(message, 12) + 4;
-    if offset != witness::u32_le(message, 16) + 20 || offset + 12 > n { return invalid; }
+    if n < SEAL_PAYLOAD + 12 || (witness::view_at::<SighashAllPrefix>(message, 0).tag as u64) != 0xff000001 { return invalid; }
+    if (witness::view_at::<SighashAllPrefix>(message, 0).table_bytes as u64) != n - WORD ||
+        (witness::view_at::<SighashAllPrefix>(message, 0).seal_start as u64) != 12 { return invalid; }
+    let offset = (witness::view_at::<SighashAllPrefix>(message, 0).message_start as u64) + WORD;
+    let seal = witness::view_at::<SighashAllPrefix>(message, 0).seal_bytes as u64;
+    if offset != seal + SEAL_PAYLOAD || offset + 12 > n { return invalid; }
     if witness::u32_le(message, offset) != n - offset || witness::u32_le(message, offset + 4) != 8 { return invalid; }
     let actions = offset + 8;
     if witness::u32_le(message, actions) != n - actions { return invalid; }
@@ -397,15 +436,17 @@ fn locate(position: u64) -> ActionSpan {
         let entry = actions + witness::u32_le(message, actions + 4 + i * 4);
         let mut next = n;
         if i + 1 < count { next = actions + witness::u32_le(message, actions + 8 + i * 4); }
-        if next > n || entry + 84 > next { return invalid; }
-        if witness::u32_le(message, entry) != next - entry { return invalid; }
-        if witness::u32_le(message, entry + 4) != 16 || witness::u32_le(message, entry + 8) != 48 { return invalid; }
-        if witness::u32_le(message, entry + 12) != 80 || witness::u32_le(message, entry + 80) != next - entry - 84 {
+        if next > n || entry + ACTION_PAYLOAD > next { return invalid; }
+        if (witness::view_at::<ActionPrefix>(message, entry).offsets.total as u64) != next - entry { return invalid; }
+        if (witness::view_at::<ActionPrefix>(message, entry).offsets.info as u64) != ACTION_INFO ||
+            (witness::view_at::<ActionPrefix>(message, entry).offsets.script as u64) != ACTION_SCRIPT { return invalid; }
+        if (witness::view_at::<ActionPrefix>(message, entry).offsets.data as u64) != ACTION_DATA ||
+            (witness::view_at::<ActionPrefix>(message, entry).payload_bytes as u64) != next - entry - ACTION_PAYLOAD {
             return invalid;
         }
-        if Hash::from_bytes(witness::bytes32(message, entry + 48)) == self_hash {
+        if witness::view_at::<ActionPrefix>(message, entry).script_hash == self_hash {
             matches += 1;
-            selected = entry + 84;
+            selected = entry + ACTION_PAYLOAD;
             end = next;
         }
     }
@@ -429,7 +470,7 @@ pub action verify() {
     let mut selected: u64 = 0;
     let mut end: u64 = 0;
     for i in 0..total {
-        let span = locate(i);
+        let span = locate(source::input_view(i));
         if span.valid {
             require position == total else SporeError::InvalidCoBuildWitnessLayout;
             position = i;
@@ -450,9 +491,8 @@ pub action verify() {
         require witness::u32_le(message, selected + 8) == 16 else SporeError::InvalidCoBuildWitnessLayout;
         require witness::u32_le(message, selected + 12) == 48 else SporeError::InvalidCoBuildWitnessLayout;
         require witness::u32_le(message, selected + 16) == 52 + to_len else SporeError::InvalidCoBuildWitnessLayout;
-        let expected = Hash::from_bytes(witness::bytes32(message, selected + 20));
-        let action_id = expected.0;
-        require matches_id(source::group_output_view(0), action_id) else SporeError::SporeActionFieldMismatch;
+        let action_id = witness::bytes32(message, selected + 20);
+        require present_type_args_prefix32(source::group_output_view(0), action_id) else SporeError::SporeActionFieldMismatch;
         require witness::u32_le(message, selected + 52) == 0 else SporeError::InvalidCoBuildWitnessLayout;
         require matches_to(position, selected + 56, after, to_len) else SporeError::SporeActionAddressesMismatch;
         require Hash::from_bytes(witness::bytes32(message, selected + 56 + to_len)) == ckb::cell_data_hash_field(after) else SporeError::SporeActionFieldMismatch;
@@ -465,7 +505,7 @@ pub action verify() {
             require witness::u32_le(message, selected + 8) == 12 else SporeError::InvalidCoBuildWitnessLayout;
             require witness::u32_le(message, selected + 12) == 44 else SporeError::InvalidCoBuildWitnessLayout;
             let action_id = witness::bytes32(message, selected + 16);
-            require matches_id(source::group_input_view(0), action_id) else SporeError::SporeActionFieldMismatch;
+            require present_type_args_prefix32(source::group_input_view(0), action_id) else SporeError::SporeActionFieldMismatch;
             require witness::u32_le(message, selected + 48) == 0 else SporeError::InvalidCoBuildWitnessLayout;
             require matches_from(position, before, selected + 52, from_len) else SporeError::SporeActionAddressesMismatch;
         } else {
@@ -477,7 +517,7 @@ pub action verify() {
             require witness::u32_le(message, selected + 12) == 48 else SporeError::InvalidCoBuildWitnessLayout;
             require witness::u32_le(message, selected + 16) == 52 + from_len else SporeError::InvalidCoBuildWitnessLayout;
             let action_id = witness::bytes32(message, selected + 20);
-            require matches_id(source::group_input_view(0), action_id) else SporeError::SporeActionFieldMismatch;
+            require present_type_args_prefix32(source::group_input_view(0), action_id) else SporeError::SporeActionFieldMismatch;
             require witness::u32_le(message, selected + 52) == 0 else SporeError::InvalidCoBuildWitnessLayout;
             require matches_from(position, before, selected + 56, from_len) else SporeError::SporeActionAddressesMismatch;
             require witness::u32_le(message, selected + 56 + from_len) == 0 else SporeError::InvalidCoBuildWitnessLayout;
@@ -520,6 +560,386 @@ pub action apply_spore(
         } else {
             require operation == 2 && outputs == 0;
             require recipient_hash == Hash::zero();
+        }
+    }
+}
+
+// Co-Build union numbering comes from the pinned action.mol schema.
+const MINT_CLUSTER: u64 = 3;
+const TRANSFER_CLUSTER: u64 = 4;
+const MINT_PROXY: u64 = 5;
+const TRANSFER_PROXY: u64 = 6;
+const BURN_PROXY: u64 = 7;
+const MINT_AGENT: u64 = 8;
+const TRANSFER_AGENT: u64 = 9;
+const BURN_AGENT: u64 = 10;
+const SCRIPT_HEADER: u64 = 53;
+
+struct ClusterAction {
+    position: u64,
+    id: u64,
+    first: u64,
+    second: u64,
+    end: u64,
+}
+
+// Address is a Script union. Verify its own table and Bytes extent before
+// distinguishing a valid but different Lock from an invalid encoding.
+fn address_layout(w: SourceView, start: u64, end: u64) -> bool {
+    let script = start + WORD;
+    if end < script + SCRIPT_HEADER { return false; }
+    return witness::u32_le(w, start) == 0
+        && witness::u32_le(w, script) == end - script
+        && witness::u32_le(w, script + 4) == 16
+        && witness::u32_le(w, script + 8) == 48
+        && witness::u32_le(w, script + 12) == 49
+        && witness::u32_le(w, script + 49) == end - script - SCRIPT_HEADER;
+}
+
+fn cluster_action(expected: u64) -> ClusterAction {
+    let total = witness::count();
+    let mut position = total;
+    let mut start: u64 = 0;
+    let mut end: u64 = 0;
+    for i in 0..total {
+        let span = locate(source::input_view(i));
+        if span.valid {
+            require position == total else SporeError::InvalidCoBuildWitnessLayout;
+            position = i;
+            start = span.start;
+            end = span.stop;
+        }
+    }
+    require position != total else SporeError::InvalidCoBuildWitnessLayout;
+    require start > 0 else SporeError::SporeActionDuplicated;
+    require end >= start + 16 else SporeError::InvalidCoBuildMessage;
+    let w = source::input_view(position);
+    let tag = witness::u32_le(w, start);
+    let table = start + WORD;
+    require tag <= BURN_AGENT && witness::u32_le(w, table) == end - table
+        else SporeError::InvalidCoBuildMessage;
+    let pair = tag >= MINT_PROXY && tag <= MINT_AGENT;
+    let transfer = tag == 1 || tag == TRANSFER_CLUSTER || tag == TRANSFER_PROXY || tag == TRANSFER_AGENT;
+    let digest = tag == 0 || tag == MINT_CLUSTER;
+    let mut header: u64 = 12;
+    if pair { header += WORD; }
+    if transfer || digest { header += WORD; }
+    let id = table + header;
+    let mut first = id + ID_BYTES;
+    if pair { first += ID_BYTES; }
+    require first <= end && witness::u32_le(w, table + WORD) == header
+        && witness::u32_le(w, table + 8) == header + ID_BYTES else SporeError::InvalidCoBuildMessage;
+    if pair {
+        require witness::u32_le(w, table + 12) == header + 2 * ID_BYTES else SporeError::InvalidCoBuildMessage;
+    }
+    let mut second = end;
+    if transfer || digest {
+        second = table + witness::u32_le(w, id - WORD);
+        require second <= end else SporeError::InvalidCoBuildMessage;
+    }
+    require address_layout(w, first, second) else SporeError::InvalidCoBuildMessage;
+    if transfer { require address_layout(w, second, end) else SporeError::InvalidCoBuildMessage; }
+    if digest { require end == second + ID_BYTES else SporeError::InvalidCoBuildMessage; }
+    require tag == expected else SporeError::SporeActionMismatch;
+    return new ClusterAction { position: position, id: id, first: first, second: second, end: end, };
+}
+
+fn check_from(event: ClusterAction) {
+    let before = ckb::group_input::<Payload>(0);
+    let length = ckb::cell_lock_size(before);
+    require event.first + WORD + length == event.second
+        && matches_from(event.position, before, event.first + WORD, length)
+        else SporeError::SporeActionAddressesMismatch;
+}
+
+fn check_to(position: u64, start: u64, end: u64) {
+    let after = ckb::group_output::<Payload>(0);
+    let length = ckb::cell_lock_size(after);
+    require start + WORD + length == end && matches_to(position, start + WORD, after, length)
+        else SporeError::SporeActionAddressesMismatch;
+}
+
+fn check_own_id(slot: SourceView, position: u64, offset: u64) {
+    require ckb::cell_type_size(slot) >= SCRIPT_HEADER + ID_BYTES else SporeError::InvalidSlice;
+    require present_type_args_prefix32(slot, witness::bytes32(source::input(position), offset))
+        else SporeError::SporeActionFieldMismatch;
+}
+
+// Validate all offsets in a compatible ClusterDataV2 table, including
+// unknown trailing fields. Only the first three fields have known types.
+fn cluster_data(cell: SourceView, mint: bool) -> bool {
+    let size = ckb::cell_data_size(cell);
+    require size >= 24 && ckb::cell_data_u32_le(cell, 0) == size else SporeError::InvalidClusterData;
+    let name = ckb::cell_data_u32_le(cell, 4);
+    let description = ckb::cell_data_u32_le(cell, 8);
+    let mutant = ckb::cell_data_u32_le(cell, 12);
+    require name >= 16 && name % WORD == 0 && name + WORD <= description
+        && description + WORD <= mutant && mutant <= size else SporeError::InvalidClusterData;
+    require ckb::cell_data_u32_le(cell, name) == description - name - WORD
+        && ckb::cell_data_u32_le(cell, description) == mutant - description - WORD
+        else SporeError::InvalidClusterData;
+    let mut stop = size;
+    let mut offset: u64 = 16;
+    let mut previous = mutant;
+    while offset < name {
+        let next = ckb::cell_data_u32_le(cell, offset);
+        require previous <= next && next <= size else SporeError::InvalidClusterData;
+        if offset == 16 { stop = next; }
+        previous = next;
+        offset += WORD;
+    }
+    if stop != mutant {
+        require stop >= mutant + WORD && ckb::cell_data_u32_le(cell, mutant) == stop - mutant - WORD
+            else SporeError::InvalidClusterData;
+    }
+    if mint { require description > name + WORD else SporeError::EmptyName; }
+    return stop != mutant;
+}
+
+fn extension_dep() -> bool {
+    let here = source::group_output(0);
+    let size = ckb::cell_type_size(here);
+    let deps = ckb::cell_count(source::cell_dep(0));
+    for i in 0..deps {
+        let dep = source::cell_dep(i);
+        if ckb::cell_has_type(dep) && ckb::cell_type_size(dep) == size && extension_code(ckb::cell_type_code_hash(dep)) {
+            let mut matched = true;
+            for j in SCRIPT_HEADER..size {
+                if ckb::cell_type_u8(dep, j) != ckb::cell_type_u8(here, j) { matched = false; break; }
+            }
+            if matched { return true; }
+        }
+    }
+    return false;
+}
+
+pub action cluster() {
+    let inputs = ckb::cell_count(source::group_input(0));
+    let outputs = ckb::cell_count(source::group_output(0));
+    require outputs == 1 && inputs <= 1 else SporeError::InvalidClusterOperation;
+    let after = source::group_output_view(0);
+    if inputs == 0 {
+        let mutant = cluster_data(after, true);
+        require valid_id() else SporeError::InvalidClusterID;
+        require !mutant || extension_dep() else SporeError::MutantNotInDeps;
+        let mint = cluster_action(MINT_CLUSTER);
+        check_own_id(after, mint.position, mint.id);
+        require Hash::from_bytes(witness::bytes32(source::input(mint.position), mint.second))
+            == ckb::cell_data_hash_field(after) else SporeError::SporeActionFieldMismatch;
+        check_to(mint.position, mint.first, mint.second);
+    } else {
+        let before = source::group_input_view(0);
+        cluster_data(before, false);
+        cluster_data(after, false);
+        require unchanged(ckb::group_input::<Payload>(0), ckb::group_output::<Payload>(0))
+            else SporeError::ModifyClusterPermanentField;
+        let transfer = cluster_action(TRANSFER_CLUSTER);
+        check_own_id(before, transfer.position, transfer.id);
+        check_from(transfer);
+        check_to(transfer.position, transfer.second, transfer.end);
+    }
+}
+
+fn extension_code(code: Hash) -> bool {
+    return code == Hash::from_bytes(b"\x5d\x23\x9b\xb5\x64\x09\xa0\xd9\xe8\xc7\x6b\xe9\x76\x4d\xd9\x1c\x21\x9d\xa9\xd2\xa0\xda\x44\x3c\xb9\x55\x72\x9a\x2d\x27\xd5\x34");
+}
+
+fn proxy_code(code: Hash) -> bool {
+    return code == Hash::from_bytes(b"\xbe\x8b\x9c\xe3\xd0\x5a\x32\xc4\xbb\x26\xfe\x71\xcd\x5f\xc1\x40\x7c\xe9\x1e\x3a\x8b\x9e\x87\x19\xbe\x2a\xb0\x72\xce\xf1\x45\x4b") ||
+        code == Hash::from_bytes(b"\x97\x8f\x9b\xba\x1e\xf6\xb6\x2c\xc6\xed\x5c\xa1\x78\xca\x72\xc6\x2c\x3f\x8b\x05\x58\x64\x5e\x3b\x32\xae\x9e\x61\x47\x96\x57\x83");
+}
+
+// Proxy creation checks the Cluster dependency first. Its args must equal
+// the entire proxy data, even if the eventual Co-Build ID check fails.
+fn proxy_cluster_dep() -> u64 {
+    let here = source::group_output(0);
+    let length = ckb::cell_data_size(here);
+    let deps = ckb::cell_count(source::cell_dep(0));
+    for i in 0..deps {
+        let dep = source::cell_dep(i);
+        if ckb::cell_has_type(dep) && cluster_code(ckb::cell_type_code_hash(dep))
+            && script_args_exact(ckb::cell_type_size(dep), length) {
+            let mut same = true;
+            for j in 0..length {
+                if ckb::cell_type_u8(dep, SCRIPT_HEADER + j) != ckb::cell_data_u8(here, j) {
+                    same = false;
+                    break;
+                }
+            }
+            if same { return i; }
+        }
+    }
+    require false else SporeError::ClusterCellNotInDep;
+    return 0;
+}
+
+fn carries_cluster(cell: SourceView) -> bool {
+    let here = source::group_output(0);
+    let length = ckb::cell_data_size(here);
+    if !ckb::cell_has_type(cell) || !cluster_code(ckb::cell_type_code_hash(cell))
+        || !script_args_exact(ckb::cell_type_size(cell), length) { return false; }
+    for i in 0..length {
+        if type_arg_byte(cell, i) != ckb::cell_data_u8(here, i) { return false; }
+    }
+    return true;
+}
+
+fn proxy_authorized(dep: u64) -> bool {
+    let owner = ckb::cell_lock_hash(source::cell_dep(dep));
+    let inputs = ckb::cell_count(source::input(0));
+    let mut cluster_in = false;
+    let mut owner_in = false;
+    for i in 0..inputs {
+        let cell = source::input_view(i);
+        if ckb::cell_lock_hash(cell) == owner { owner_in = true; }
+        if carries_cluster(cell) { cluster_in = true; }
+    }
+    let outputs = ckb::cell_count(source::output(0));
+    for i in 0..outputs {
+        let cell = source::output_view(i);
+        if owner_in && ckb::cell_lock_hash(cell) == owner { return true; }
+        if cluster_in && carries_cluster(cell) { return true; }
+    }
+    return false;
+}
+
+fn check_proxy_ids(slot: SourceView, event: ClusterAction) {
+    require ckb::cell_data_size(slot) == ID_BYTES
+        && Hash::from_bytes(ckb::cell_data_bytes32(slot, 0))
+            == Hash::from_bytes(witness::bytes32(source::input(event.position), event.id))
+        else SporeError::SporeActionFieldMismatch;
+    check_own_id(slot, event.position, event.id + ID_BYTES);
+}
+
+const PROXY_WITH_PAYMENT: u64 = ID_BYTES + encoded_size::<u64>();
+
+pub action cluster_proxy() {
+    let inputs = ckb::cell_count(source::group_input(0));
+    let outputs = ckb::cell_count(source::group_output(0));
+    require inputs <= 1 && outputs <= 1 && inputs + outputs > 0 else SporeError::InvalidProxyOperation;
+    if inputs == 0 {
+        let dep = proxy_cluster_dep();
+        let after = source::group_output_view(0);
+        let size = ckb::cell_type_size(after);
+        require script_args_exact(size, ID_BYTES) || script_args_exact(size, PROXY_WITH_PAYMENT)
+            else SporeError::InvalidProxyArgs;
+        require valid_id() else SporeError::InvalidProxyID;
+        require proxy_authorized(dep) else SporeError::ClusterOwnershipVerifyFailed;
+        let mint = cluster_action(MINT_PROXY);
+        check_proxy_ids(after, mint);
+        check_to(mint.position, mint.first, mint.second);
+    } else {
+        let before = source::group_input_view(0);
+        if outputs == 0 {
+            require ckb::cell_type_size(before) >= SCRIPT_HEADER + ID_BYTES else SporeError::InvalidSlice;
+            let burn = cluster_action(BURN_PROXY);
+            check_proxy_ids(before, burn);
+            check_from(burn);
+        } else {
+            require unchanged(ckb::group_input::<Payload>(0), ckb::group_output::<Payload>(0))
+                else SporeError::ImmutableProxyFieldModification;
+            let transfer = cluster_action(TRANSFER_PROXY);
+            check_proxy_ids(before, transfer);
+            check_from(transfer);
+            check_to(transfer.position, transfer.second, transfer.end);
+        }
+    }
+}
+
+fn agent_dependency() -> u64 {
+    let here = source::group_output(0);
+    require ckb::cell_data_size(here) == ID_BYTES else SporeError::ProxyCellNotInDep;
+    let proxy = Hash::from_bytes(ckb::cell_data_bytes32(here, 0));
+    let deps = ckb::cell_count(source::cell_dep(0));
+    for i in 0..deps {
+        let dep = source::cell_dep(i);
+        if ckb::cell_has_type(dep) && ckb::cell_type_hash(dep) == proxy {
+            require proxy_code(ckb::cell_type_code_hash(dep)) else SporeError::RefCellNotClusterProxy;
+            let length = ckb::cell_data_size(dep);
+            require script_args_exact(ckb::cell_type_size(here), length) else SporeError::InvalidAgentArgs;
+            for j in 0..length {
+                require ckb::cell_type_u8(here, SCRIPT_HEADER + j) == ckb::cell_data_u8(dep, j)
+                    else SporeError::InvalidAgentArgs;
+            }
+            return i;
+        }
+    }
+    require false else SporeError::ProxyCellNotInDep;
+    return 0;
+}
+
+fn paid_agent(dep_index: u64) {
+    let dep = source::cell_dep(dep_index);
+    let proxy = ckb::cell_type_hash(dep);
+    let owner = ckb::cell_lock_hash(dep);
+    let mut proxy_in = false;
+    let mut paid_in: u128 = 0;
+    let inputs = ckb::cell_count(source::input(0));
+    for i in 0..inputs {
+        let cell = source::input(i);
+        if ckb::cell_has_type(cell) && ckb::cell_type_hash(cell) == proxy { proxy_in = true; }
+        if ckb::cell_lock_hash(cell) == owner { paid_in += ckb::cell_capacity(cell) as u128; }
+    }
+    let agent = ckb::cell_type_code_hash(source::group_output(0));
+    let mut paid_out: u128 = 0;
+    let mut copies: u64 = 0;
+    let outputs = ckb::cell_count(source::output(0));
+    for i in 0..outputs {
+        let cell = source::output(i);
+        if ckb::cell_has_type(cell) {
+            if proxy_in && ckb::cell_type_hash(cell) == proxy { return; }
+            if ckb::cell_type_code_hash(cell) == agent && ckb::cell_data_size(cell) == ID_BYTES
+                && Hash::from_bytes(ckb::cell_data_bytes32(cell, 0)) == proxy { copies += 1; }
+        }
+        if ckb::cell_lock_hash(cell) == owner { paid_out += ckb::cell_capacity(cell) as u128; }
+    }
+    let size = ckb::cell_type_size(dep);
+    if script_args_exact(size, PROXY_WITH_PAYMENT) {
+        let mut price: u128 = 0;
+        for i in 0..8 {
+            price = price * 256 + ckb::cell_type_u8(dep, size - i - 1) as u128;
+        }
+        require paid_in + price <= 18446744073709551615 && paid_out <= 18446744073709551615
+            else SporeError::InvalidSlice;
+        require paid_in + price <= paid_out else SporeError::PaymentNotEnough;
+        require copies <= 1 else SporeError::ConflictAgentCells;
+    } else {
+        require script_args_exact(size, ID_BYTES) else SporeError::PaymentMethodNotSupport;
+    }
+}
+
+pub action cluster_agent() {
+    let inputs = ckb::cell_count(source::group_input(0));
+    let outputs = ckb::cell_count(source::group_output(0));
+    require inputs <= 1 && outputs <= 1 && inputs + outputs > 0 else SporeError::InvalidAgentOperation;
+    if inputs == 0 {
+        let index = agent_dependency();
+        paid_agent(index);
+        let mint = cluster_action(MINT_AGENT);
+        let dep = source::cell_dep(index);
+        require ckb::cell_data_size(dep) == ID_BYTES else SporeError::SporeActionFieldMismatch;
+        check_own_id(source::group_output_view(0), mint.position, mint.id);
+        require ckb::cell_type_size(dep) >= SCRIPT_HEADER + ID_BYTES else SporeError::InvalidSlice;
+        for i in 0..ID_BYTES {
+            require ckb::cell_type_u8(dep, SCRIPT_HEADER + i)
+                == witness::byte(source::input(mint.position), mint.id + ID_BYTES + i)
+                else SporeError::SporeActionFieldMismatch;
+        }
+        check_to(mint.position, mint.first, mint.second);
+    } else {
+        let before = source::group_input_view(0);
+        if outputs == 0 {
+            let burn = cluster_action(BURN_AGENT);
+            check_own_id(before, burn.position, burn.id);
+            check_from(burn);
+        } else {
+            require ckb::cell_data_size(before) > 0
+                && unchanged(ckb::group_input::<Payload>(0), ckb::group_output::<Payload>(0))
+                else SporeError::ImmutableAgentFieldModification;
+            let transfer = cluster_action(TRANSFER_AGENT);
+            check_own_id(before, transfer.position, transfer.id);
+            check_from(transfer);
+            check_to(transfer.position, transfer.second, transfer.end);
         }
     }
 }

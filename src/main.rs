@@ -5,14 +5,21 @@ use sha2::{Digest, Sha256};
 use std::fs;
 
 fn main() {
-    for (name, entry) in [("native", "apply_spore"), ("main", "verify"), ("spore", "verify")] {
-        let source = if name == "native" { "spore" } else { name };
+    for (name, entry) in [
+        ("native", "apply_spore"),
+        ("main", "verify"),
+        ("spore", "verify"),
+        ("cluster", "cluster"),
+        ("cluster_proxy", "cluster_proxy"),
+        ("cluster_agent", "cluster_agent"),
+    ] {
+        let source = if name == "main" { "main" } else { "spore" };
         let src = format!("src/{source}.cell");
         let file = Utf8Path::new("target/artifacts").join(format!("{name}.elf"));
         let opts = CompileOptions { target: Some("riscv64-elf".into()), target_profile: Some("ckb".into()), ..Default::default() };
         let program = cellscript::compile_file_with_entry_action(src.as_str(), opts, entry).unwrap_or_else(|e| panic!("{src}: {e:?}"));
         program.validate().unwrap();
-        if name != "main" {
+        if matches!(name, "spore" | "native") {
             let record = program.verified_lowering_record.as_ref().unwrap();
             let calls = record
                 .typed_semantics

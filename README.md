@@ -1,6 +1,8 @@
 # Spore in CellScript
 
-[Checked Spore byte access](research/checked-bytes-v17/) adds typed Co-Build prefixes and exact versus prefix Type argument checks. Execution is pending.
+The default Authoring v17 build uses typed Co-Build prefixes and carries witness coordinates through helpers. [Cluster, Cluster Proxy and Cluster Agent](docs/CLUSTERS.md) add 46 paired CKB-VM cases. All 46 numeric exits and transaction lengths match the pinned implementations.
+
+## Earlier experiments
 
 [Signed replay on 0.40](research/checked-v17/) covers 3 entries and 252 proof records in each admission mode. Both modes passed 30 generated SDK tests. The report identifies the programs exercised on a fresh local chain.
 
@@ -18,7 +20,7 @@
 | Original authors | Team Spore Protocol, including Code Monad, liyukun and ashuralyk · [Full upstream history](https://github.com/sporeprotocol/spore-contract/commits/9e577ea6b5f2fb9cbf555e9e86effcc037c78039) |
 | Upstream license | MIT, copyright 2023 Team Spore Protocol |
 | New implementation | [MIT](LICENSE) · [Attribution and scope](NOTICE.md) |
-| Compiler | [CellScript `3a591203`](https://github.com/CellScript-Labs/CellScript/commit/3a591203b1dd66e632439035bbca6881fe8bfe58), Edition 2027, authoring v16 |
+| Compiler | [CellScript `ff66ab05`](https://github.com/CellScript-Labs/CellScript/commit/ff66ab053e07440c522b0b68929be8cb2570d69d), Edition 2027, authoring v17 |
 
 ## Maintainer Invitation
 
@@ -39,7 +41,7 @@ The mapped Spore Type Script matched **103/103 verdicts and numeric exits** in t
 
 [Witness handling and review](docs/WITNESS.md) · [Recorded layouts](docs/witness.json)
 
-The [Spore Type](src/spore.cell) derives the mint ID from the first input and output position, validates the Co-Build action, preserves the entire Cell data during transfer and checks the immortal flag on burn. It supports selected MIME parameters and Cluster authorization paths. The owner's Lock signs the transaction. Cluster, Cluster Agent and Cluster Proxy remain upstream programs. Mutant extensions, payments and unrestricted MIME handling remain open. Changing the ELF changes the Script identity.
+The [Spore Type](src/spore.cell) derives the mint ID from the first input and output position, validates the Co-Build action, preserves the entire Cell data during transfer and checks the immortal flag on burn. It supports selected MIME parameters and Cluster authorization paths. The owner's Lock signs the transaction. The [three cluster entries](docs/CLUSTERS.md) include paid Agent creation. Dependency identities remain those of the pinned deployment. Lua execution and unrestricted MIME handling remain open. Changing the ELF changes the Script identity.
 
 [Results and limits](docs/EQUIVALENCE.md) · [103 paired cases](docs/TRANSFERS.md) · [Signed node receipts](docs/SIGNED_NODE.md) · [Feedback](CELLSCRIPT_FEEDBACK.md) · [Handover](docs/HANDOVER.md)
 
